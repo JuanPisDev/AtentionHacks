@@ -7,16 +7,16 @@ class KanbanItemSerializer(serializers.ModelSerializer):
         fields= ["id", "text", "kanban_list","created_at"]
         read_only_fields = ["id", "created_at"]
 
-        def validate_kanban_list(self, kanban_list):
+    def validate_kanban_list(self, kanban_list):
 
-            request = self.context.get("request")
+        request = self.context.get("request")
 
-            if request and kanban_list.user_id != request.user.id:
-                raise serializers.ValidationError(
-                    "No puedes asignar tareas a una lista de otro usuario."
-                )
+        if request and kanban_list.user_id != request.user.id:
+            raise serializers.ValidationError(
+                "No puedes asignar tareas a una lista de otro usuario."
+            )
 
-            return kanban_list
+        return kanban_list
 
 class KanbanListSerializer(serializers.ModelSerializer):
     listTitle = serializers.CharField(

@@ -1,0 +1,7 @@
+.kanbanList{flex:0 0 min(82vw,360px);padding:16px;background:#e6efea;border-radius:20px}
+.listTitle,.editButtons{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.listTitle h2{font-size:1.12rem}
+.listTitle button{background:white;font-size:1.2rem}
+.itemsContainer{display:grid;gap:12px;margin:16px 0}
+.editButtons button{background:transparent;font-size:.9rem}
+.editButtons button:hover{background:white}

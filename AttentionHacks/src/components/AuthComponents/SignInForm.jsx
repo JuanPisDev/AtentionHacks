@@ -1,0 +1,91 @@
+import {api} from "../../services/api"
+import {useState} from 'react';
+import {useNavigate,useLocation} from "react-router-dom";
+import {useAuth} from "../../context/AuthContext";
+import styles from "../AuthComponents/styles/AuthFormStyles.module.css"
+
+function SignInForm(){
+
+    const location = useLocation();
+    const navigate = useNavigate();
+    const {login} = useAuth();
+    const [error, setError] = useState("");
+    const [isLoading, setIsLoading] = useState(false);
+
+    async function handleSubmit(event){
+        event.preventDefault();
+
+        setError("");
+        setIsLoading(true);
+
+        const form = event.currentTarget;
+        const formData = new FormData(form);
+
+        const credentials = {
+            email: formData.get("email"),
+            password: formData.get("password"),
+        };
+
+        try{
+            const response = await fetch(
+                api + "/auth/login/",
+                {
+                    method:"POST",
+                    headers:{
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify(credentials),
+                }
+            );
+            const data = await response.json();
+
+            if(!response.ok){
+                throw new Error(
+                    "Correo o contraseña incorrectos."
+                );
+            }
+            login(data);
+            form.reset();
+
+
+            navigate(location.state?.from || "/", {replace: true});
+        } catch(err){
+            setError(
+                err instanceof Error && !(err instanceof TypeError) && !(err instanceof SyntaxError)
+                ? err.message
+                : "No se pudo conectar con el servidor."
+            );
+        } finally {
+            setIsLoading(false);
+        }
+    }
+
+    return(
+        <>
+            <form className={styles.form} onSubmit={handleSubmit}>
+                <h2 className={styles.title}>Ingresa a tu cuenta</h2>
+                <p className={styles.description}>Bienvenido de nuevo. Continúa con tus objetivos.</p>
+                <label  className={styles.label} htmlFor="emailSignIn">
+                    Correo Electrónico
+                </label>
+                <input  className={styles.input} id="emailSignIn" type="email" name="email" autoComplete="email" required/>
+                <label className={styles.label} htmlFor="passwordSignIn">
+                    Contraseña
+                </label>
+                <input className={styles.input} id="passwordSignIn" name="password" type="password" autoComplete="current-password" required/>
+                {error && (
+                    <p role="alert" className={styles.error}>
+                        {error}
+                    </p>
+                )}
+
+                <button className={styles.submitButton} type="submit" disabled={isLoading}>
+                    {isLoading ? "Ingresando..." : "Ingresar"}
+                </button>
+
+            </form>
+        </>
+    )
+}
+
+export default SignInForm

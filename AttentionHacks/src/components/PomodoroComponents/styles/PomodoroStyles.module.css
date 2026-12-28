@@ -1,0 +1,1 @@
+.pomodoroOptions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:20px}

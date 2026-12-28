@@ -1,0 +1,55 @@
+.profile-link,.check{display:flex;align-items:center;gap:10px}
+.profile-link{font-size:.95rem;font-weight:650;border-radius:24px;padding:5px 14px 5px 5px;background:#edf5f1}
+.profile-link:hover,.profile-link.active{background:#d6eee1}
+.profile-link span,.identity span{display:grid;place-items:center;width:34px;aspect-ratio:1;border-radius:50%;background:var(--green);color:white}
+.profile-footer{display:flex;justify-content:flex-end;margin-top:32px;padding-top:20px;border-top:1px solid var(--line)}
+.profile-footer button{color:#943525;background:transparent;border:1px solid #e4c9c5}
+.profile-footer button:hover{background:#fbeae6}
+.profile-layout{display:grid;grid-template-columns:minmax(225px,28%) 1fr;gap:24px;align-items:start}
+.profile-layout aside,.profile-content{border:1px solid var(--line);background:white;border-radius:22px;min-width:0;overflow:hidden}
+.identity{padding:28px;background:#123d36;color:white}
+.identity span{width:58px;font-size:1.6rem;font-weight:650;color:#124234;background:var(--mint);margin-bottom:16px}
+.identity p,.progress-card p{color:#d3eae1}
+.identity p:last-child{font-size:.86rem;margin-top:14px}
+.profile-menu,.profile-content,.profile-form fieldset{display:grid;gap:18px}
+.profile-menu{padding:14px;gap:5px}
+.profile-menu button{background:white;text-align:left}
+.profile-menu button:hover,.profile-menu [aria-pressed=true]{background:#def4e9;color:var(--green)}
+.profile-content{padding:clamp(16px,3vw,32px)}
+.profile-content h2{font-size:1.3rem}
+.profile-content p{font-size:.92rem}
+.progress-card{padding:22px;border-radius:16px;background:linear-gradient(115deg,#124339,#1f705d)}
+.progress-card small{color:var(--mint)}
+.progress-card h2{color:white;font-size:1.8rem}
+.progress-card progress{appearance:none;width:100%;height:9px;border:0;border-radius:12px;overflow:hidden;background:#ffffff38;margin:12px 0}
+.progress-card progress::-webkit-progress-bar{background:transparent}
+.progress-card progress::-webkit-progress-value{background:var(--mint)}
+.progress-card progress::-moz-progress-bar{background:var(--mint)}
+.week{padding:6px 0 20px;border-bottom:1px solid var(--line)}
+.week p{margin:8px 0 18px}
+.week i{display:inline-block;width:11px;height:11px;border-radius:4px}
+.week i+i{margin-left:10px}
+.chart{display:grid;grid-template-columns:repeat(7,1fr);font-size:.83rem;text-align:center}
+.track{height:95px;width:min(55%,34px);margin:6px auto;border-radius:7px;overflow:hidden;background:#edf3ef;display:flex;flex-direction:column;justify-content:flex-end}
+.track span:last-child,.week i:first-child{background:#158068}
+.track span:first-child,.week i:last-child{background:#d89747}
+.metrics,.paired{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.metrics>div{padding:14px;border-radius:12px;background:#f2f7f4;color:var(--muted);font-size:.9rem}
+.metrics strong{display:block;color:#123d36;font-size:1.35rem}
+.profile-form fieldset{border:none;padding:0;min-width:0;margin:0}
+.profile-form input{margin-top:6px;font-weight:400}
+.profile-form .check input{width:20px;height:20px;margin:0;accent-color:var(--green)}
+.profile-form button{justify-self:start}
+.profile-form [role=status]{color:var(--green);font-weight:650}
+@media(max-width:740px){
+.profile-layout,.paired{grid-template-columns:1fr}
+.profile-layout{gap:14px}
+.identity{display:grid;grid-template-columns:auto 1fr;column-gap:14px;padding:18px}
+.identity span{grid-row:1/4;margin:0;align-self:center}
+.identity p:last-child{margin:0}
+.profile-menu{display:flex;justify-content:space-between;padding:8px;flex-wrap:wrap}
+.profile-menu button{padding:10px 5px;font-size:.83rem}
+.profile-link{font-size:.84rem;padding-right:8px;gap:5px}
+.profile-link span{width:28px}
+.chart{font-size:.74rem}
+}

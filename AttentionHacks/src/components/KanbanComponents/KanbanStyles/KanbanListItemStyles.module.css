@@ -1,0 +1,5 @@
+.listItem{display:grid;grid-template-columns:1fr auto;align-items:center;background:white;border-radius:14px;padding:12px;gap:10px}
+.lisItemText{grid-column:1/-1;background:transparent;text-align:left;overflow-wrap:anywhere;padding:5px}
+.listItem a{color:var(--green);font-size:.9rem;font-weight:650}
+.editButtons{display:flex;gap:6px}
+.editButtons button{padding:7px 10px}

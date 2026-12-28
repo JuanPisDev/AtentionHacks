@@ -1,0 +1,4 @@
+.pomodoroCard{padding:40px 20px;border-radius:22px;background:white;border:1px solid var(--line)}
+.pomodoroTitle{font-size:2.8rem;color:var(--green);margin-bottom:14px}
+.pomodoroDescription{font-weight:400}
+.pomodoroCard:hover{background:#e1f5ed;border-color:var(--green)}

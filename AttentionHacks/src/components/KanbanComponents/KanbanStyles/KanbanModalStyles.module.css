@@ -1,0 +1,5 @@
+.dialog{border:0;border-radius:22px;color:inherit;padding:28px;width:min(390px,92vw)}
+.dialog::backdrop{background:#102f2ab3}
+.dialog form{display:grid;gap:14px}
+.dialog label{font-size:1.3rem}
+.dialog button[type=submit]{background:var(--green);color:white}
