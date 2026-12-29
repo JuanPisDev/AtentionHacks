@@ -6,7 +6,7 @@ export default function Meditation() {
   return <>
     <small>Meditación</small>
     <h1>¿A qué ritmo quieres respirar hoy?</h1>
-    <TimerGallery endpoint="/meditations/" noun="tus meditaciones"
+    <TimerGallery kind="meditation" endpoint="/meditations/" noun="tus meditaciones"
       createLabel="Crear meditación personalizada" Card={Rhythm} Modal={RhythmModal}/>
   </>
 }

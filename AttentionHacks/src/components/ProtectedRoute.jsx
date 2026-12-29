@@ -1,3 +1,5 @@
+import SessionPlayer from './SessionPlayer'
+import playerStyles from './PomodoroComponents/styles/PomodoroModal.module.css'
 import {Avatar} from './Avatar'
 import {request} from '../services/api.js'
 import {Navigate, NavLink, Outlet, useLocation} from 'react-router-dom'
@@ -50,6 +52,21 @@ export default function ProtectedRoute() {
   const [profile,setProfile] = useState(null)
   const [failed,setFailed] = useState(false)
   const [attempt,retry] = useState(0)
+  const [sessions,setSessions] = useState([])
+  const [expanded,setExpanded] = useState(null)
+  const [activityVersion,setActivityVersion] = useState(0)
+
+  function startSession(config) {
+    const session = {...config,started:Date.now()}
+    setSessions(previous=>[...previous,session])
+    setExpanded(config.kind)
+  }
+
+  function closeSession(kind) {
+    setSessions(previous=>previous.filter(session=>session.kind!==kind))
+    setExpanded(current=>current===kind?null:current)
+  }
+
   const [activityError,setActivityError] = useState(false)
   useEffect(() => {
     if (!isAuthenticated) return
@@ -61,6 +78,7 @@ export default function ProtectedRoute() {
   }, [isAuthenticated,attempt])
   function record(kind,minutes) {
     request('/profile/activity/', {method:'POST',body:JSON.stringify({kind,minutes})})
+      .then(()=>setActivityVersion(n=>n+1))
       .catch(() => setActivityError(true))
   }
   const {pathname} = useLocation()
@@ -80,6 +98,14 @@ export default function ProtectedRoute() {
     </header>
     <Reminder alarms={alarms} soundEnabled={profile?.alarm_sound}/>
     {activityError && <div className="ring" role="alert">No se guardó la sesión en las estadísticas.<button onClick={() => setActivityError(false)}>Cerrar</button></div>}
-    <main className="workspace"><Outlet context={{alarms,setAlarms,profile,setProfile,failed,reload:()=>{setFailed(false);retry(n=>n+1)},record}}/></main>
+    <main className="workspace"><Outlet context={{startSession,sessions,expandSession:setExpanded,activityVersion,alarms,setAlarms,profile,setProfile,failed,reload:()=>{setFailed(false);retry(n=>n+1)},record}}/></main>
+    {sessions.length>0 && <>
+      <div aria-hidden="true" style={{height:sessions.length*90}}/>
+      <div className={playerStyles.dock}>
+        {sessions.map(session=><SessionPlayer key={session.kind} session={session}
+          expanded={expanded===session.kind} expand={()=>setExpanded(session.kind)}
+          minimize={()=>setExpanded(null)} close={()=>closeSession(session.kind)} record={record}/>)}
+      </div>
+    </>}
   </>
 }

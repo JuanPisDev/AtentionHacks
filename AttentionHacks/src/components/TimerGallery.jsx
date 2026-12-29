@@ -1,11 +1,27 @@
+import {useOutletContext} from 'react-router-dom'
 import {useEffect, useState} from 'react'
 import {request} from '../services/api'
 import styles from './PomodoroComponents/styles/PomodoroStyles.module.css'
 
-export default function TimerGallery({endpoint, noun, createLabel, Card, Modal, task}) {
+export default function TimerGallery({kind,endpoint, noun, createLabel, Card, Modal, task}) {
+  const {sessions,expandSession,startSession} = useOutletContext()
+  const active = sessions.find(session=>session.kind===kind)
   const [timers,setTimers] = useState(null)
   const [dialog,setDialog] = useState(null)
   const [error,setError] = useState(false)
+
+  function open(mode,timer) {
+    if (mode==='start' && active) {
+      expandSession(kind)
+      return
+    }
+    setDialog({mode,timer})
+  }
+
+  function start(options) {
+    startSession({kind,timer:dialog?.timer,task,...options})
+    setDialog(null)
+  }
 
   async function load() {
     setError(false)
@@ -33,6 +49,9 @@ export default function TimerGallery({endpoint, noun, createLabel, Card, Modal, 
   }
 
   return <>
+    {active && <button className={styles.resume} onClick={()=>expandSession(kind)}>
+      Abrir sesión · {active.timer.title} ↗
+    </button>}
     {error ? <p role="alert">No se pudieron cargar {noun}. <button onClick={load}>Reintentar</button></p> :
       !timers ? <p role="status">Cargando {noun}…</p> :
       <div className={styles.gallery}>
@@ -45,8 +64,8 @@ export default function TimerGallery({endpoint, noun, createLabel, Card, Modal, 
           {createLabel}
         </button>
         {timers.map(timer=><Card key={timer.id} timer={timer}
-          open={mode=>setDialog({mode,timer})}/>)}
+          open={mode=>open(mode,timer)}/>)}
       </div>}
-    {dialog && <Modal {...dialog} task={task} save={save} onClose={()=>setDialog(null)}/>}
+    {dialog && <Modal {...dialog} task={task} start={start} save={save} onClose={()=>setDialog(null)}/>}
   </>
 }

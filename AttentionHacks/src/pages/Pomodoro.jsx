@@ -9,7 +9,7 @@ export default function Pomodoro() {
     <small>Pomodoro</small>
     <h1>¿Cómo quieres concentrarte hoy?</h1>
     {state?.task && <p className="subtitle">Tarea en curso · {state.task}</p>}
-    <TimerGallery endpoint="/pomodoros/" noun="tus Pomodoros" task={state?.task}
+    <TimerGallery kind="focus" endpoint="/pomodoros/" noun="tus Pomodoros" task={state?.task}
       createLabel="Crear Pomodoro personalizado" Card={PomodoroModule} Modal={PomodoroModal}/>
   </>
 }

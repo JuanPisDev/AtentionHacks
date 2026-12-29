@@ -1,60 +1,25 @@
 import {useEffect, useRef, useState} from 'react'
-import {useOutletContext} from 'react-router-dom'
-import {duration,nextPhase} from './schedule'
+import {duration} from './schedule'
 import styles from './styles/PomodoroModal.module.css'
 
 const labels = {work:'Enfoque', short_break:'Descanso corto', long_break:'Descanso largo', finished:'¡Pomodoro completado!'}
 const defaults = {title:'',work:25,short_break:5,long_break:15,interval:4}
 
-export default function PomodoroModal({mode,timer,task,save,onClose}) {
+export default function PomodoroModal({mode,timer,task,start,save,onClose}) {
   const dialog = useRef(null)
-  const {record} = useOutletContext()
   const [busy,setBusy] = useState(false)
   const [error,setError] = useState('')
   const [count,setCount] = useState(String((timer?.interval || 4)+1))
-  const [phase,setPhase] = useState(null)
-  const [block,setBlock] = useState(1)
-  const [remaining,setRemaining] = useState(0)
-  const [paused,setPaused] = useState(false)
-  const deadline = useRef(0)
-  const running = phase && phase !== 'finished'
   const preset = timer || defaults
-
   useEffect(()=>{dialog.current.showModal()},[])
 
-  function begin(next) {
-    setPhase(next)
-    if (next === 'finished') return
-    const seconds = timer[next] * 60
-    deadline.current = Date.now() + seconds*1000
-    setRemaining(seconds)
-  }
-
-  useEffect(()=>{
-    if (!running || paused) return
-    const tick = setInterval(()=>{
-      const seconds = Math.max(0,Math.ceil((deadline.current-Date.now())/1000))
-      setRemaining(seconds)
-      if (seconds) return
-      clearInterval(tick)
-      if (phase==='work') {
-        record('focus',timer.work)
-        begin(nextPhase(timer,block,Number(count)))
-      } else {
-        setBlock(n=>n+1)
-        begin('work')
-      }
-    },250)
-    return ()=>clearInterval(tick)
-  },[phase,block,paused,running,count,timer,record])
-
   function close() {
-    if (!busy && (!running || confirm('¿Salir del Pomodoro? El bloque en curso no se registrará.'))) onClose()
+    if (!busy) onClose()
   }
 
   async function submit(event) {
     event.preventDefault()
-    if (mode==='start') return begin('work')
+    if (mode==='start') return start({count:Number(count)})
     const values = Object.fromEntries(new FormData(event.currentTarget))
     if (mode==='edit') {
       values.title = values.title.trim()
@@ -77,25 +42,10 @@ export default function PomodoroModal({mode,timer,task,save,onClose}) {
 
   return <dialog className={styles.modal} ref={dialog} aria-labelledby="timer-title"
     onCancel={event=>{event.preventDefault();close()}}>
+    <small>Pomodoro</small>
     <h2 id="timer-title">{title}</h2>
     {mode==='start' && task && <p>{task}</p>}
-    {phase ? <section className={styles.session}>
-      <h3 aria-live="polite">{labels[phase]}</h3>
-      {running ? <>
-        <p>Bloque {block} de {count}</p>
-        <div role="timer" className={styles.time}>{String(Math.floor(remaining/60)).padStart(2,'0')}:{String(remaining%60).padStart(2,'0')}</div>
-        <div className={styles.buttons}>
-          <button onClick={close}>Salir</button>
-          <button className="create" onClick={()=>{
-            if (paused) deadline.current = Date.now()+remaining*1000
-            setPaused(!paused)
-          }}>{paused?'Reanudar':'Pausar'}</button>
-        </div>
-      </> : <>
-        <p>Completaste {Number(count)*timer.work} minutos de enfoque.</p>
-        <button className="create" onClick={onClose}>Cerrar</button>
-      </>}
-    </section> : <form onSubmit={submit}>
+    <form onSubmit={submit}>
       {mode==='edit' ? <>
         <label>Título<input name="title" required autoFocus maxLength={80} defaultValue={preset.title} placeholder="Ej. Lectura de la mañana"/></label>
         <div className={styles.fields}>
@@ -112,7 +62,12 @@ export default function PomodoroModal({mode,timer,task,save,onClose}) {
       </> : mode==='delete' ?
         <p>Se eliminará «{timer.title}». Conservarás tus estadísticas de enfoque.</p> :
         <>
-          <p>{timer.work} min de enfoque y {timer.short_break} min de descanso. Pausa de {timer.long_break} min cada {timer.interval} {timer.interval===1?'bloque':'bloques'}.</p>
+          <div className={styles.stats}>
+            <span><b>{timer.work} min</b>Enfoque</span>
+            <span><b>{timer.short_break} min</b>Pausa corta</span>
+            <span><b>{timer.long_break} min</b>Pausa larga</span>
+          </div>
+          <p>Descanso largo cada {timer.interval} {timer.interval===1?'bloque':'bloques'}.</p>
           <label>Bloques de trabajo<input type="number" min="1" max="1000" required value={count} onChange={e=>setCount(e.target.value)}/></label>
           {validCount && <p>Total de {duration(timer,+count)} min · {longCount} {longCount===1?'descanso largo':'descansos largos'}</p>}
         </>}
@@ -123,6 +78,6 @@ export default function PomodoroModal({mode,timer,task,save,onClose}) {
           {busy?'Guardando…':mode==='delete'?'Eliminar':mode==='start'?'Iniciar':'Guardar'}
         </button>
       </div>
-    </form>}
+    </form>
   </dialog>
 }

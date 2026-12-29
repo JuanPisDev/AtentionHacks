@@ -6,6 +6,7 @@ import {request} from '../services/api'
 import './Profile.css'
 
 function Statistics({goal}) {
+  const {activityVersion} = useOutletContext()
   const [data,setData] = useState(null)
   const [failed,setFailed] = useState(false)
   const [attempt,retry] = useState(0)
@@ -13,7 +14,7 @@ function Statistics({goal}) {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
     request('/profile/activity/?tz=' + encodeURIComponent(tz))
       .then(setData).catch(() => setFailed(true))
-  }, [attempt])
+  }, [attempt,activityVersion])
   if (failed) return <p role="alert">No se pudo cargar la actividad. <button onClick={() => {
     setFailed(false)
     retry(n=>n+1)

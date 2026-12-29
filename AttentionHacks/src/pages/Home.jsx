@@ -10,6 +10,7 @@ const zone = () => '?tz=' + encodeURIComponent(Intl.DateTimeFormat().resolvedOpt
 const plural = n => n === 1 ? 'día' : 'días'
 
 function Goals() {
+  const {activityVersion} = useOutletContext()
   const [data,setData] = useState(null)
   const [busy,setBusy] = useState(false)
   const [editing,setEditing] = useState(false)
@@ -25,7 +26,7 @@ function Goals() {
       if (current) {setData(result);setError('')}
     }).catch(()=>{ if (current) setError('No se pudieron cargar las metas.') })
     return ()=>{current=false;clearTimeout(timer)}
-  },[revision])
+  },[revision,activityVersion])
 
   async function change(method,id,values) {
     setBusy(true)
