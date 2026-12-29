@@ -1,10 +1,11 @@
+import {Avatar} from './Avatar'
 import {request} from '../services/api.js'
 import {Navigate, NavLink, Outlet, useLocation} from 'react-router-dom'
 import {useEffect, useState} from 'react'
 import {useAuth} from '../context/AuthContext'
 import alarmSound from '../assets/media/alarmSound.mp3'
 
-const links = [['/', 'Inicio'], ['/kanban','Kanban'], ['/pomodoro','Pomodoro'], ['/meditation','Meditación'], ['/alarms','Alarmas']]
+
 
 function readAlarms() {
   try {
@@ -71,10 +72,9 @@ export default function ProtectedRoute() {
   return <>
     <header className="bar">
       <NavLink className="brand" to="/"><img src="/favicon.svg" alt=""/>AttentionHacks</NavLink>
-      <nav aria-label="Principal">{links.map(([path,label]) =>
-        <NavLink key={path} to={path}>{label}</NavLink>)}</nav>
-      <NavLink className="profile-link" to="/perfil">
-        <span aria-hidden="true">{(profile?.first_name || profile?.username || 'P')[0].toUpperCase()}</span>Mi perfil
+      {pathname !== '/' && <NavLink className="back-home" to="/">← Inicio</NavLink>}
+      <NavLink className="profile-link" to="/perfil" aria-label="Abrir perfil">
+        <Avatar profile={profile}/>
       </NavLink>
     </header>
     <Reminder alarms={alarms} soundEnabled={profile?.alarm_sound}/>

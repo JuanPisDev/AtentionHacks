@@ -1,14 +1,10 @@
-.profile-link,.check{display:flex;align-items:center;gap:10px}
-.profile-link{font-size:.95rem;font-weight:650;border-radius:24px;padding:5px 14px 5px 5px;background:#edf5f1}
-.profile-link:hover,.profile-link.active{background:#d6eee1}
-.profile-link span,.identity span{display:grid;place-items:center;width:34px;aspect-ratio:1;border-radius:50%;background:var(--green);color:white}
 .profile-footer{display:flex;justify-content:flex-end;margin-top:32px;padding-top:20px;border-top:1px solid var(--line)}
 .profile-footer button{color:#943525;background:transparent;border:1px solid #e4c9c5}
 .profile-footer button:hover{background:#fbeae6}
 .profile-layout{display:grid;grid-template-columns:minmax(225px,28%) 1fr;gap:24px;align-items:start}
 .profile-layout aside,.profile-content{border:1px solid var(--line);background:white;border-radius:22px;min-width:0;overflow:hidden}
 .identity{padding:28px;background:#123d36;color:white}
-.identity span{width:58px;font-size:1.6rem;font-weight:650;color:#124234;background:var(--mint);margin-bottom:16px}
+.identity .avatar{width:58px;font-size:1.6rem;font-weight:650;color:#124234;background:var(--mint);margin-bottom:16px}
 .identity p,.progress-card p{color:#d3eae1}
 .identity p:last-child{font-size:.86rem;margin-top:14px}
 .profile-menu,.profile-content,.profile-form fieldset{display:grid;gap:18px}
@@ -45,11 +41,25 @@
 .profile-layout,.paired{grid-template-columns:1fr}
 .profile-layout{gap:14px}
 .identity{display:grid;grid-template-columns:auto 1fr;column-gap:14px;padding:18px}
-.identity span{grid-row:1/4;margin:0;align-self:center}
+.identity .avatar{grid-row:1/4;margin:0;align-self:center}
 .identity p:last-child{margin:0}
 .profile-menu{display:flex;justify-content:space-between;padding:8px;flex-wrap:wrap}
 .profile-menu button{padding:10px 5px;font-size:.83rem}
-.profile-link{font-size:.84rem;padding-right:8px;gap:5px}
-.profile-link span{width:28px}
 .chart{font-size:.74rem}
+}
+.check,.profile-link{display:flex;align-items:center;gap:10px}
+.profile-link{border-radius:50%;padding:3px;border:2px solid transparent}
+.profile-link.active,.profile-link:hover{border-color:var(--green)}
+.avatar{display:grid;place-items:center;object-fit:cover;width:62px;height:62px;border-radius:50%;background:var(--green);color:white;font-size:1.5rem;font-weight:650}
+.identity .avatar{height:58px}
+.back-home{margin-left:auto;color:var(--green);font-weight:600}
+.photo-editor{display:grid;gap:8px;border-bottom:1px solid var(--line);padding-bottom:16px}
+.photo-editor input{display:block;margin-top:6px;min-width:0;max-width:100%}
+.photo-editor label{min-width:0;font-weight:600}
+.photo-editor button{justify-self:start}
+@media(max-width:500px){
+  .bar{gap:6px;padding:10px 3%}
+  .bar .brand{font-size:1rem}
+  .avatar{width:50px;height:50px}
+  .back-home{font-size:.85rem}
 }

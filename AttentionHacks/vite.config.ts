@@ -9,13 +9,14 @@ import { fileURLToPath } from 'node:url'
 const backend = fileURLToPath(new URL('../backend/', import.meta.url))
 const target = 'http://127.0.0.1:8000'
 const probe = target + '/api/auth/register/'
-let stopping = Promise.resolve()
+// La configuración se vuelve a importar cuando Vite se reinicia.
+const lifecycle = globalThis as typeof globalThis & { djangoStopping?: Promise<void> }
 
 function localDjango(): Plugin {
   return {
     name: 'attentionhacks-local-django',
     async configureServer(server) {
-      await stopping
+      await lifecycle.djangoStopping
       try {
         const response = await fetch(probe, {
           method: 'OPTIONS', signal: AbortSignal.timeout(2500),
@@ -32,7 +33,7 @@ function localDjango(): Plugin {
         { cwd: backend, stdio: 'inherit', windowsHide: true })
       const stop = () => {
         if (child.exitCode !== null || child.killed) return
-        stopping = new Promise<void>(resolve => {
+        lifecycle.djangoStopping = new Promise<void>(resolve => {
           child.once('exit', () => resolve())
           setTimeout(resolve, 2000).unref()
         })

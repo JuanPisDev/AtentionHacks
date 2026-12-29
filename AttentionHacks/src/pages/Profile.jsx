@@ -1,3 +1,4 @@
+import {Avatar, PhotoEditor} from '../components/Avatar'
 import {useEffect, useState} from 'react'
 import {useOutletContext} from 'react-router-dom'
 import {useAuth} from '../context/AuthContext'
@@ -81,7 +82,7 @@ function EditProfile({settings}) {
     setBusy(true)
     try {
       const updated = await request('/profile/',{method:'PATCH',body:JSON.stringify(values)})
-      setProfile(updated)
+      setProfile(previous=>({...updated,avatar:previous.avatar}))
       setPassword('')
       setEmail(updated.email)
       if (!settings) {
@@ -140,7 +141,7 @@ export default function Profile() {
       <div className="profile-layout">
         <aside>
           <div className="identity">
-            <span aria-hidden="true">{name[0].toUpperCase()}</span>
+            <Avatar profile={profile}/>
             <h2>{name}</h2>
             <p>@{profile.username}</p>
             <p>Desde {new Date(profile.date_joined).toLocaleDateString('es-CO',{month:'long',year:'numeric'})}</p>
@@ -151,6 +152,7 @@ export default function Profile() {
           </div>
         </aside>
         <section className="profile-content" aria-label={tab}>
+          {tab==='Cuenta' && <PhotoEditor/>}
           {tab==='Estadísticas' ? <Statistics goal={profile.daily_goal}/> :
             <EditProfile key={tab} settings={tab==='Configuración'}/>}
         </section>
