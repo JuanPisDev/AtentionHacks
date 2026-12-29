@@ -72,7 +72,8 @@ export default function ProtectedRoute() {
   return <>
     <header className="bar">
       <NavLink className="brand" to="/"><img src="/favicon.svg" alt=""/>AttentionHacks</NavLink>
-      {pathname !== '/' && <NavLink className="back-home" to="/">← Inicio</NavLink>}
+      {pathname.startsWith('/kanban/') ? <NavLink className="back-home" to="/kanban">← Tableros</NavLink> :
+        pathname !== '/' && <NavLink className="back-home" to="/">← Inicio</NavLink>}
       <NavLink className="profile-link" to="/perfil" aria-label="Abrir perfil">
         <Avatar profile={profile}/>
       </NavLink>

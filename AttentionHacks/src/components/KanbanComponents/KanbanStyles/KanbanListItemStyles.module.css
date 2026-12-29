@@ -1,5 +1,7 @@
-.listItem{display:grid;grid-template-columns:1fr auto;align-items:center;background:white;border-radius:14px;padding:12px;gap:10px}
-.lisItemText{grid-column:1/-1;background:transparent;text-align:left;overflow-wrap:anywhere;padding:5px}
-.listItem a{color:var(--green);font-size:.9rem;font-weight:650}
-.editButtons{display:flex;gap:6px}
-.editButtons button{padding:7px 10px}
+.listItem{background:white;border-radius:14px;padding:8px;min-width:0}
+.listItem a{color:var(--green);font-weight:650;border-radius:10px;padding:.65rem 1rem}
+.listItem a:hover{background:#e0f5eb}
+
+.listItem,.listItem h3 button{cursor:grab;user-select:none}
+.listItem h3 button:active{cursor:grabbing}
+.listItem[data-dragging="true"]{opacity:.48}

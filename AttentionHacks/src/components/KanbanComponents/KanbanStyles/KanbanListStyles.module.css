@@ -1,7 +1,31 @@
-.kanbanList{flex:0 0 min(82vw,360px);padding:16px;background:#e6efea;border-radius:20px}
-.listTitle,.editButtons{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.listTitle h2{font-size:1.12rem}
-.listTitle button{background:white;font-size:1.2rem}
-.itemsContainer{display:grid;gap:12px;margin:16px 0}
-.editButtons button{background:transparent;font-size:.9rem}
-.editButtons button:hover{background:white}
+.kanbanList{
+  flex:0 0 min(82vw,360px);
+  min-width:0;
+  height:clamp(400px,62svh,620px);
+  display:flex;
+  flex-direction:column;
+  padding:16px;
+  background:#e6efea;
+  border-radius:20px;
+}
+.listTitle{flex:none;max-height:60%;overflow:auto;display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.listTitle h2{font-size:1.35rem}
+.addTask{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;background:#ffffffa6;color:var(--green);border:1px dashed #90b7aa;border-radius:14px}
+.addTask span{font-size:1.35rem;line-height:1}
+.addTask:hover{background:white;border-color:var(--green)}
+.itemsContainer{
+  min-height:0;
+  overflow-y:auto;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  align-content:start;
+  gap:12px;
+  margin-top:12px;
+  padding:4px;
+  scrollbar-width:thin;
+}
+.kanbanList[data-targeted="true"]{
+  background:#d4f3e4;
+  outline:2px dashed var(--green);
+  outline-offset:-4px;
+}

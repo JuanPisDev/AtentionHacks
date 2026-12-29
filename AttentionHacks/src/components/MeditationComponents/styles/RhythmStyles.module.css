@@ -1,4 +1,2 @@
-.rhythmCard{padding:32px 24px;background:white;border:1px solid var(--line);border-radius:22px}
-.rhythmCard:hover{background:#e1f5ed;border-color:var(--green)}
-.rhythmTitle{font-size:1.3rem}
-.rhythmPattern{margin-top:16px;letter-spacing:.25em}
+.phases.phases{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:370px){.phases.phases{grid-template-columns:repeat(2,minmax(0,1fr))}}

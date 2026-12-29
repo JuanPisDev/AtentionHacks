@@ -14,7 +14,8 @@ export default function KanbanListModal({editor,lists,save,onClose}) {
 
   async function submit(event) {
     event.preventDefault()
-    const value = new FormData(event.currentTarget).get('value').trim()
+    const form = new FormData(event.currentTarget)
+    const value = form.get('value').trim()
     if (!value) return setError('Completa el campo para continuar.')
     setBusy(true)
     try {

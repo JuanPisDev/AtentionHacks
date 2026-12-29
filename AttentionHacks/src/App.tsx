@@ -1,3 +1,4 @@
+import Boards from "./pages/Boards.jsx"
 import Profile from "./pages/Profile.jsx"
 import { Navigate, Routes, Route } from 'react-router-dom'
 import './App.css'
@@ -21,7 +22,8 @@ function App() {
         <Route path="/perfil" element={<Profile />} />
         <Route path="/pomodoro" element={<Pomodoro />} />
         <Route path="/alarms" element={<Alarms />} />
-        <Route path="/kanban" element={<Kanban />} />
+        <Route path="/kanban" element={<Boards />} />
+        <Route path="/kanban/:boardId" element={<Kanban />} />
         <Route path='/meditation' element={<Meditation />}/>
       </Route>
     <Route path="*" element={<Navigate to="/" replace/>}/>

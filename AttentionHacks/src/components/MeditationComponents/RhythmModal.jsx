@@ -1,218 +1,119 @@
-import {useOutletContext} from "react-router-dom"
-import { useEffect, useState } from "react";
-import styles from "../MeditationComponents/styles/RhythmModalStyles.module.css"
+import {useEffect, useRef, useState} from 'react'
+import {useOutletContext} from 'react-router-dom'
+import styles from '../PomodoroComponents/styles/PomodoroModal.module.css'
+import breath from './styles/RhythmModalStyles.module.css'
+import {breathAt,cycleLength,phases} from './breathing'
 
-function RhythmModal({rhythm, rhythmTime, setRhythmTime, usingRhythm, setUsingRhythm, onClose}){
+const defaults = {title:'',minutes:5,inhale:5,hold_in:0,exhale:5,hold_out:0}
 
-    const {record} = useOutletContext()
-    function handleStartMeditation(){
-        setRemainingTime(rhythmTime * 60);
-        setCurrentPhase("inhale");
-        setPhaseTime(rhythm.inhale);
-        setUsingRhythm("meditating");
-        setStartBreathing(false);
+function Session({timer,minutes,onClose,onFinish}) {
+  const {record} = useOutletContext()
+  const total = minutes*60000
+  const [remaining,setRemaining] = useState(total)
+  const [paused,setPaused] = useState(false)
+  const deadline = useRef(null)
+  const recorded = useRef(false)
+  const finished = remaining===0
 
+  useEffect(()=>{
+    if (paused || finished) return
+    deadline.current ??= Date.now()+total
+    function tick() {
+      const left = Math.max(0,deadline.current-Date.now())
+      setRemaining(left)
+      if (!left && !recorded.current) {
+        recorded.current = true
+        record('meditation',minutes)
+        onFinish()
+      }
     }
+    const id = setInterval(tick,100)
+    return ()=>clearInterval(id)
+  },[paused,finished,total,minutes,record,onFinish])
 
-    function getPhaseDuration(phase){
-        if(phase === "inhale"){
-            return rhythm.inhale;
-        }
-        if(phase === "holdIn"){
-            return rhythm.holdIn;
-        }
-        if (phase === "exhale"){
-            return rhythm.exhale;
-        }
-        if (phase === "holdOut"){
-            return rhythm.holdOut;
-        }
-    }
+  function togglePause() {
+    if (paused) deadline.current = Date.now()+remaining
+    setPaused(!paused)
+  }
 
-    function getBreatheScale(){
-     
-        if (currentPhase === "inhale"){
-            return "scale(1.5)"
-        }
-        
-        if (currentPhase === "exhale"){
-            return "scale(1)"
-        }
-        if (currentPhase === "holdIn"){
-            return "scale(1.5)"
-        }
-        if (currentPhase === "holdOut")
-            return "scale(1)"   
-    }
-
-    function getPhaseName(){
-        if (currentPhase === "inhale"){
-            return "INHALA"
-        }
-        if (currentPhase === "holdIn"){
-            return "MANTÉN";
-        }
-        if (currentPhase === "exhale"){
-            return "EXHALA";
-        }
-        if (currentPhase === "holdOut"){
-            return "MANTÉN";
-        }
-        return 0;
-    }
-
-    function getNextValidPhase(phase){
-        let nextIndex = (phases.indexOf(phase) + 1) % phases.length;
-        let nextPhase = phases[nextIndex];
-
-        while (getPhaseDuration(nextPhase) === 0){
-            nextIndex = (nextIndex + 1) % phases.length;
-            nextPhase = phases[nextIndex];
-        }
-
-        return nextPhase;
-    }
-    
-    function handleStopMeditation(){
-        onClose();
-        setRemainingTime(0);
-        setPhaseTime(0);
-    }
-
-    
-
-    const [remainingTime, setRemainingTime] = useState(0);
-    const [currentPhase, setCurrentPhase] = useState("inhale");
-    const [phaseTime, setPhaseTime] = useState(0);
-    const minutes = Math.floor(remainingTime / 60);
-    const seconds = remainingTime % 60;
-    const phases = ["inhale", "holdIn", "exhale", "holdOut"];
-    const [startBreathing, setStartBreathing] = useState(false);
-
-    useEffect(() => {
-        if(usingRhythm !== "meditating") return;
-
-        const timeout = setTimeout(() => {
-            setStartBreathing(true);
-        }, 100)
-
-        return () => clearTimeout(timeout);
-    },[usingRhythm]);
-
-    useEffect(() => {
-        if (usingRhythm !== "meditating") return;
-
-        const interval = setInterval(() => {
-            setRemainingTime(prevTime => {
-                if (prevTime <= 1){
-                    return 0;
-                }
-                return prevTime -1;
-            });
-
-        setPhaseTime(prevPhaseTime => {
-        if (prevPhaseTime <= 1) {
-
-            const newPhase = getNextValidPhase(currentPhase);
-
-            setCurrentPhase(newPhase);
-            return getPhaseDuration(newPhase);
-        }
-
-        return prevPhaseTime - 1 ;
-    })
-
-        }, 1000);
-
-        return () => clearInterval(interval);
-    }, [usingRhythm, currentPhase, rhythm]);
-
-    useEffect(() => {
-        if (usingRhythm === "meditating" && remainingTime === 0){
-            record("meditation",rhythmTime);
-            setUsingRhythm("finished");
-        }
-    },[remainingTime, usingRhythm, setUsingRhythm]);
-
-
-    return(
-        <>
-            {usingRhythm === "setTime" && (
-                    <div className={styles.modalOverlay}>
-                        <form className={styles.rhythmModal} 
-                        
-                        onSubmit={(ev)=>{
-                            ev.preventDefault();
-                            handleStartMeditation();
-                            
-                        }}>
-                            <h2 className={styles.modalTitle}>Preparar tu Meditación</h2>
-                            <label className={styles.modalLabel} htmlFor="meditationTime">¿Cuanto tiempo quieres meditar?</label>
-                            <input 
-                            id="meditationTime"
-                            className={styles.modalInput}
-                            type="number" 
-                            min="1" max="1440" 
-                            value={rhythmTime}
-                            onChange={ev =>{ 
-                                const value = ev.target.value;
-                                setRhythmTime( value === "" ? "" : Number(value))}} 
-                                required
-                            />
-                            <button 
-                            type="submit"
-                            className={styles.modalButton}
-                            >
-                                Empezar
-                            </button>
-                            <button className={styles.modalButton} type="button" onClick={onClose}>Cancelar</button>
-                        </form>
-                    </div>
-                )}
-                {usingRhythm === "meditating" && (
-                <div className={styles.modalOverlay}>
-                    <div className={styles.rhythmModal}>
-                        <h2 className={styles.meditationTitle}>{rhythm.rhythmTitle}</h2>
-                        <div 
-                            className={styles.breatheCircle}
-                            style={{
-                                transform:  startBreathing 
-                                ? getBreatheScale()
-                                : "scale(1)",
-                                transitionDuration: `${getPhaseDuration(currentPhase)}s`
-                            }}
-                        >
-                        </div>
-                        <h3 className={styles.phaseName}>{getPhaseName()}</h3>
-                        <p className={styles.phaseTime}>{phaseTime}</p>
-                        <div className={styles.remainingTime}>
-                            {String(minutes).padStart(2,"0")}:
-                            {String(seconds).padStart(2,"0")}
-                        </div>
-                        <button
-                            type="button"
-                            className={styles.modalButton}
-                            onClick={handleStopMeditation}
-                        >
-                            Salir
-                        </button>
-                    </div>
-                </div>
-                )}
-                {usingRhythm === "finished" && (
-                    <div className={styles.modalOverlay}>
-                        <div className={styles.rhythmModal}>
-                            <h2 className={styles.meditationTitle} >Sesión Terminada</h2>
-                            <p className={styles.finishedText}>Has completado tu meditación ¡Bien hecho!</p>
-                            <button className={styles.modalButton} type="button" onClick={onClose}>
-                                Cerrar
-                            </button>
-                        </div>
-                    </div>
-                )}
-        </>
-    )
-
+  const phase = breathAt(timer,(total-remaining)/1000)
+  const seconds = Math.ceil(remaining/1000)
+  return <section className={styles.session}>
+    {finished ? <>
+      <h3>¡Meditación completada!</h3>
+      <p>Completaste {minutes} {minutes===1?'minuto':'minutos'} de meditación.</p>
+      <button className="create" onClick={onClose}>Cerrar</button>
+    </> : <>
+      <h3 aria-live="polite">{paused?'En pausa':phase.label}</h3>
+      <div className={breath.guide}>
+        <div aria-hidden="true" style={{transform:'scale('+(0.55+phase.expansion*0.45)+')'}}/>
+        <strong>{phase.left} s</strong>
+      </div>
+      <p role="timer">Tiempo restante · {String(Math.floor(seconds/60)).padStart(2,'0')}:{String(seconds%60).padStart(2,'0')}</p>
+      <div className={styles.buttons}>
+        <button onClick={()=>{if(confirm('¿Salir sin registrar esta meditación?')) onClose()}}>Salir</button>
+        <button className="create" onClick={togglePause}>{paused?'Reanudar':'Pausar'}</button>
+      </div>
+    </>}
+  </section>
 }
 
-export default RhythmModal
+export default function RhythmModal({timer=defaults,mode,onClose,save}) {
+  const dialog = useRef(null)
+  const [complete,setComplete] = useState(false)
+  const [minutes,setMinutes] = useState(null)
+  const [busy,setBusy] = useState(false)
+  const [error,setError] = useState('')
+  useEffect(()=>{dialog.current.showModal()},[])
+
+  async function submit(event) {
+    event.preventDefault()
+    const values = Object.fromEntries(new FormData(event.currentTarget))
+    if (mode==='start') return setMinutes(Number(values.minutes))
+    if (mode==='edit') {
+      values.title = values.title.trim()
+      if (!values.title) return setError('Escribe un título.')
+    }
+    setBusy(true)
+    try {
+      await save(values)
+    } catch {
+      setError('No se pudo guardar el cambio. Revisa la conexión e inténtalo de nuevo.')
+      setBusy(false)
+    }
+  }
+
+  const title = mode==='delete' ? '¿Eliminar esta meditación?' : mode==='edit' ?
+    (timer.id?'Editar meditación':'Nueva meditación') : timer.title
+  return <dialog className={styles.modal} ref={dialog} aria-labelledby="rhythm-title"
+    onCancel={event=>{
+      event.preventDefault()
+      if (busy) return
+      if (minutes && !complete && !confirm('¿Salir sin registrar esta meditación?')) return
+      onClose()
+    }}>
+    <h2 id="rhythm-title">{title}</h2>
+    {minutes ? <Session timer={timer} minutes={minutes} onClose={onClose} onFinish={()=>setComplete(true)}/> :
+      <form onSubmit={submit}>
+        {mode==='delete' ? <p>Se eliminará «{timer.title}». Conservarás tus estadísticas de meditación.</p> : <>
+          {mode==='edit' ? <>
+            <label>Título<input name="title" autoFocus required maxLength={80} defaultValue={timer.title} placeholder="Ej. Pausa de la mañana"/></label>
+            <div className={styles.fields}>
+              {phases.map(([key,label])=><label key={key}>{label} (s)
+                <input name={key} type="number" min={key.startsWith('hold')?0:1} max="60" defaultValue={timer[key]} required/>
+              </label>)}
+            </div>
+            <p>Usa 0 en «Mantén» o «Pausa» para omitir esa fase.</p>
+          </> : <p>{phases.filter(([key])=>timer[key]).map(([key,label])=>label+' '+timer[key]+' s').join(' · ')}. Cada ciclo dura {cycleLength(timer)} segundos.</p>}
+          <label>Duración (minutos)<input name="minutes" type="number" required min="1" max="1440" defaultValue={timer.minutes}/></label>
+        </>}
+        {error && <p role="alert">{error}</p>}
+        <div className={styles.buttons}>
+          <button type="button" onClick={onClose} disabled={busy}>Cancelar</button>
+          <button type="submit" disabled={busy} className={mode==='delete'?styles.danger:'create'}>
+            {busy?'Guardando…':mode==='start'?'Iniciar':mode==='delete'?'Eliminar':'Guardar'}
+          </button>
+        </div>
+      </form>}
+  </dialog>
+}

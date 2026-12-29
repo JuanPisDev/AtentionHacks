@@ -1,2 +1,21 @@
 .kanbanContainer{margin-top:24px;overflow:auto;padding-bottom:18px}
 .kanbanBoard{display:flex;gap:16px;align-items:start}
+.heading{text-align:center;display:grid;justify-items:center;gap:18px}
+.boardActions{position:relative;max-width:100%;min-width:0}
+.boardActions h1{margin:0;font-size:clamp(2.4rem,5vw,4rem)}
+.trigger{font:inherit;letter-spacing:inherit;background:transparent;padding:4px 8px;max-width:100%;overflow-wrap:anywhere}
+.trigger svg{margin-left:8px;vertical-align:middle;color:var(--green)}
+.trigger[aria-expanded=true] svg{transform:rotate(180deg)}
+.actions:not([hidden]){display:grid;gap:3px;background:white;border:1px solid var(--line);border-radius:16px;padding:6px}
+.boardActions .actions{position:absolute;z-index:5;top:100%;left:50%;transform:translateX(-50%);width:200px;box-shadow:0 12px 32px #123d3626}
+.actions button{background:white;text-align:left}
+.actions button:hover,.trigger:hover{background:#e0f5eb}
+.actions .danger{color:#a1322b}
+.actions .danger:hover{background:#ffebe9}
+.listActions{min-width:0}
+.listActions .trigger{text-align:left}
+
+.taskActions h3{font-size:1rem;font-weight:600}
+.taskActions .trigger{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:9px 8px}
+.taskActions .trigger svg{flex:none}
+.taskActions .actions{margin-top:6px;font-size:.94rem}
