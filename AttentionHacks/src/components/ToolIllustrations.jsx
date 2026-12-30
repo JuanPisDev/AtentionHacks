@@ -99,7 +99,18 @@ function Alarms() {
   </>
 }
 
-const scenes = {kanban:Kanban,pomodoro:Pomodoro,meditation:Meditation,alarms:Alarms}
+function Habit() {
+  return <>
+    <rect x="48" y="36" width="148" height="126" rx="20" fill={ink}/>
+    <rect x="44" y="31" width="148" height="126" rx="20" fill="white"/>
+    <path d="M44 70V51q0-20 20-20h108q20 0 20 20v19Z" fill="currentColor"/>
+    <path d="M80 22v24m76-24v24" stroke={ink} strokeWidth="11"/>
+    <circle cx="118" cy="112" r="34" fill="#cef2de"/>
+    <path d="m98 111 14 14 27-30" stroke="currentColor" strokeWidth="10" fill="none"/>
+  </>
+}
+
+const scenes = {habit:Habit,kanban:Kanban,pomodoro:Pomodoro,meditation:Meditation,alarms:Alarms}
 
 export default function ToolIllustration({tool}) {
   const Scene = scenes[tool]

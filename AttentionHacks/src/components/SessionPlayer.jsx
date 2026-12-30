@@ -1,3 +1,6 @@
+import ConfirmDialog from './ConfirmDialog'
+import {useBreathSound} from './MeditationComponents/useBreathSound'
+import BreathingFace from './MeditationComponents/BreathingFace'
 import {useEffect,useRef,useState} from 'react'
 import {timeline,readClock} from './sessionClock'
 import styles from './PomodoroComponents/styles/PomodoroModal.module.css'
@@ -24,12 +27,14 @@ export default function SessionPlayer({session,expanded,expand,minimize,close,re
   const name = meditation?'Meditación':'Pomodoro'
   const [segments] = useState(()=>timeline(session))
   const [elapsed,setElapsed] = useState(0)
+  const [exitState,setExitState]=useState(null)
   const [paused,setPaused] = useState(false)
   const start = useRef(session.started)
   const registered = useRef(0)
   const {finished,phase,completed,progress,breath,time} = readClock(segments,elapsed,timer)
   const heading = finished ? 'Sesión completada' : paused ? 'En pausa' : breath?.label || labels[phase.name]
   const titleId = kind+'-active-title'
+  const sound = useBreathSound(breath,paused)
 
   useEffect(()=>{
     if (paused || finished) return
@@ -56,8 +61,13 @@ export default function SessionPlayer({session,expanded,expand,minimize,close,re
   }
 
   function exit() {
-    if (finished || confirm(meditation ? '¿Salir sin registrar esta meditación?' :
-      '¿Salir de Pomodoro? Se conservarán los bloques completados.')) close()
+    if (!paused) toggle()
+    setExitState(paused?'paused':'running')
+  }
+
+  function cancelExit() {
+    if (exitState==='running') toggle()
+    setExitState(null)
   }
 
   const pauseLabel = paused?'Reanudar':'Pausar'
@@ -76,7 +86,7 @@ export default function SessionPlayer({session,expanded,expand,minimize,close,re
     <progress value={progress} max="1" aria-label={'Progreso de '+name}/>
   </section>
 
-  return <PlayerDialog titleId={titleId} minimize={minimize}>
+  return <><PlayerDialog titleId={titleId} minimize={minimize}>
     <div className={styles.top}>
       <small>{name}</small>
       <button onClick={minimize} className={styles.minimize}>
@@ -92,10 +102,17 @@ export default function SessionPlayer({session,expanded,expand,minimize,close,re
         <p>Completaste {meditation?minutes:count*timer.work} min de {meditation?'meditación':'enfoque'}.</p>
         <button className={styles.primary} onClick={close}>Cerrar</button>
       </> : <>
-        {breath ? <div className={breathStyles.guide}>
-          <div aria-hidden="true" style={{transform:'scale('+(0.55+breath.expansion*0.45)+')'}}/>
-          <strong>{breath.left} s</strong>
-        </div> : <p>Bloque {phase.block} de {count}</p>}
+        {breath ? <>
+          <BreathingFace breath={breath} paused={paused}/>
+          <button className={breathStyles.sound} onClick={sound.toggle} aria-pressed={sound.enabled}>
+            <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" fill="none" aria-hidden="true">
+              <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+              <path d={sound.enabled?'M16 8q4 4 0 8M19 5q7 7 0 14':'m16 9 6 6m0-6-6 6'}/>
+            </svg>
+            {sound.enabled?'Silenciar guía':'Activar sonido'}
+          </button>
+          {sound.error && <p role="status">El navegador no pudo reproducir el sonido.</p>}
+        </> : <p>Bloque {phase.block} de {count}</p>}
         <div role="timer" className={breath?styles.breathTime:styles.time}>{time}</div>
         <progress value={progress} max="1" aria-label="Progreso de la fase"/>
         <div className={styles.buttons}>
@@ -105,4 +122,9 @@ export default function SessionPlayer({session,expanded,expand,minimize,close,re
       </>}
     </section>
   </PlayerDialog>
+    {exitState && <ConfirmDialog title={meditation?'¿Salir de la meditación?':'¿Salir de Pomodoro?'}
+      confirmLabel="Salir" onConfirm={close} onCancel={cancelExit} danger>
+      {meditation?'Esta meditación no se registrará.':'Se conservarán los bloques completados. Perderás el progreso del bloque actual.'}
+    </ConfirmDialog>}
+  </>
 }

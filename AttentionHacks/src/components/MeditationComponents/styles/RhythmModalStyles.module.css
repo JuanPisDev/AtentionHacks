@@ -1,4 +1,46 @@
-.guide{position:relative;margin:auto;display:grid;place-items:center;width:min(46vw,190px);aspect-ratio:1;border-radius:50%;background:#ffffff12;border:1px solid #ffffff38}
-.guide div{position:absolute;inset:0;border-radius:50%;background:var(--mint);transition:transform .1s linear}
-.guide strong{position:relative;color:#123d36;font-size:1.6rem;font-variant-numeric:tabular-nums}
-@media(prefers-reduced-motion:reduce){.guide div{transform:none!important;transition:none}}
+.stepper{
+  display:grid;
+  grid-template-columns:54px minmax(0,1fr) 54px;
+  gap:12px;
+  margin-top:8px;
+}
+.stepper button{
+  display:grid;
+  place-items:center;
+  height:54px;
+  padding:0;
+  border-radius:16px;
+  background:var(--green);
+  color:white;
+  font:500 1.9rem/1 system-ui;
+}
+.stepper button:hover{background:#0b4b3d}
+.stepper button:disabled{cursor:default;opacity:.45}
+.stepper input[type=number]{
+  appearance:textfield;
+  margin:0;
+  text-align:center;
+  font-size:1.35rem;
+  font-weight:650;
+  padding:4px;
+  font-variant-numeric:tabular-nums;
+}
+.stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{
+  -webkit-appearance:none;
+  margin:0;
+}
+.guide{
+  display:grid;
+  justify-items:center;
+  gap:6px;
+  color:var(--mint);
+}
+.guide svg{width:min(58vw,34dvh,235px);min-width:120px}
+.guide strong{font-size:1.2rem;font-variant-numeric:tabular-nums}
+.sound{display:flex;justify-self:center;align-items:center;gap:8px;font-size:.9rem}
+@media(prefers-reduced-motion:no-preference){
+  .guide[data-paused=false] .mouth{transition:d .1s linear}
+}
+@media(prefers-reduced-motion:reduce){
+  .mouth{d:path("M78 91 Q100 105 122 91");fill:none}
+}

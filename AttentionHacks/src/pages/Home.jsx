@@ -1,56 +1,31 @@
+import {nextAlarm} from '../services/alarmClock'
+import {GoalEditor,GoalCard} from '../components/GoalEditor'
+import {Calendar} from '../components/GoalHistory'
 import {columnLabel, isDoing} from '../services/kanbanLabels'
 import ToolIllustration from '../components/ToolIllustrations'
 import {Link, useOutletContext} from 'react-router-dom'
 import {useEffect, useState} from 'react'
 import {getLists} from '../services/kanbanApi'
-import {request} from '../services/api'
 import './Home.css'
 
-const zone = () => '?tz=' + encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC')
 const plural = n => n === 1 ? 'día' : 'días'
 
-function Goals() {
-  const {activityVersion} = useOutletContext()
-  const [data,setData] = useState(null)
-  const [busy,setBusy] = useState(false)
-  const [editing,setEditing] = useState(false)
-  const [error,setError] = useState('')
-  const [revision,reload] = useState(0)
-
-  useEffect(() => {
-    let current = true
-    const now = new Date()
-    const midnight = new Date(now.getFullYear(),now.getMonth(),now.getDate()+1)
-    const timer = setTimeout(()=>reload(n=>n+1),midnight-now+500)
-    request('/goals/'+zone()).then(result=>{
-      if (current) {setData(result);setError('')}
-    }).catch(()=>{ if (current) setError('No se pudieron cargar las metas.') })
-    return ()=>{current=false;clearTimeout(timer)}
-  },[revision,activityVersion])
-
-  async function change(method,id,values) {
-    setBusy(true)
-    setError('')
-    try {
-      const result = await request('/goals/'+(id ? id+'/' : '')+zone(),{method,body:JSON.stringify(values)})
-      setData(result)
-      if (method==='POST') setEditing(false)
-    } catch {
-      setError('No se pudo guardar el cambio. Comprueba tu conexión.')
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const warning = error && <p role="alert">{error} <button onClick={()=>reload(n=>n+1)}>Actualizar</button></p>
+function Goals({lists,collection=false}) {
+  const {goalData:data,goalBusy:busy,goalError:error,reloadGoals}=useOutletContext()
+  const [editing,setEditing]=useState(false)
+  const [calendar,show]=useState(false)
+  const warning = error && <p role="alert">{error} <button onClick={reloadGoals}>Actualizar</button></p>
   if (!data) return warning || <p role="status">Cargando tu racha…</p>
+  const recent=[...data.goals].reverse()
   const reached = data.focus>=data.daily_goal
   return <>
-    <section className="streak">
+    {!collection && <section className="streak">
+      <button className="open-history" aria-label="Ver calendario de rachas" onClick={()=>show(true)}/>
       <div>
-        <small>Racha actual</small>
+        <small>Racha actual · Ver calendario ↗</small>
         <h1>{data.streak} {plural(data.streak)} en racha</h1>
-        <p>{data.week.at(-1).done ? '¡Hoy ya cuenta! Sigue mañana para mantener tu racha.' :
+        <p>{data.week.at(-1).done ? (data.streak===1?'¡Felicidades! Hoy empezaste tu racha. Mañana puedes sumar otro día.':
+          '¡Felicidades por tus '+data.streak+' días seguidos! Ya cumpliste tu meta de hoy.') :
           'Cumple al menos una meta hoy para ' + (data.streak ? 'continuar tu racha.' : 'empezar tu racha.')}</p>
       </div>
       <div className="week-dots" aria-label="Últimos siete días">
@@ -62,23 +37,16 @@ function Goals() {
           </div>
         })}
       </div>
-    </section>
+    </section>}
+    {calendar && <Calendar data={data} close={()=>show(false)}/>}
     <section className="goals">
-      <div className="goal-heading"><h2>Mis metas</h2>
+      <div className="goal-heading">{collection?<h1>Mis metas</h1>:<h2>Mis metas</h2>}<Link className="trophy-link" to="/perfil#logros">Logros ↗</Link>
         <button className="create" aria-expanded={editing} disabled={busy} onClick={()=>setEditing(!editing)}>
           {editing?'Cancelar':'+ Nueva meta'}
         </button>
       </div>
       {warning}
-      {editing && <form onSubmit={event=>{
-        event.preventDefault()
-        const values = Object.fromEntries(new FormData(event.currentTarget))
-        change('POST',null,values)
-      }}>
-        <label>Meta diaria<input name="title" autoFocus placeholder="Leer 10 páginas" maxLength={80} required pattern={String.raw`.*\S.*`}/></label>
-        <label>Días consecutivos<input name="target" type="number" min="1" max="3650" defaultValue="7" required/></label>
-        <button type="submit" disabled={busy}>Crear meta</button>
-      </form>}
+      {editing && <GoalEditor lists={lists} close={()=>setEditing(false)}/>}
       <div className="goal-grid">
         <article>
           <h3>Enfoque diario</h3>
@@ -86,19 +54,9 @@ function Goals() {
           <progress aria-label="Enfoque de hoy" max={data.daily_goal} value={Math.min(data.focus,data.daily_goal)}/>
           <Link to="/pomodoro">{reached?'✓ Meta cumplida':'Sumar minutos con Pomodoro →'}</Link>
         </article>
-        {data.goals.map(goal=><article key={goal.id}>
-          <div className="goal-heading"><h3>{goal.title}</h3>
-            <button disabled={busy} className="archive" aria-label={'Archivar '+goal.title} onClick={()=>{
-              if (confirm('¿Archivar esta meta? Los días cumplidos seguirán contando para tu racha.')) change('DELETE',goal.id)
-            }}>Archivar</button>
-          </div>
-          <p>{goal.streak} / {goal.target} {plural(goal.target)} en racha · {Math.min(100,Math.floor(100*goal.streak/goal.target))}%</p>
-          <progress aria-label={goal.title} max={goal.target} value={Math.min(goal.streak,goal.target)}/>
-          <button disabled={busy} aria-pressed={goal.done} onClick={()=>change('PATCH',goal.id,{done:!goal.done})}>
-            {goal.done?'✓ Hoy cumplí · Deshacer':'Marcar como cumplida hoy'}
-          </button>
-        </article>)}
+        {(collection?recent:recent.slice(0,2)).map(goal=><GoalCard key={goal.id} goal={goal}/>)}
       </div>
+      {!collection && <Link className="all-goals" to="/metas">Ver todas mis metas ({recent.length+1}) →</Link>}
     </section>
   </>
 }
@@ -114,23 +72,25 @@ function Shortcut({tool,title,children}) {
   </Link>
 }
 
-export default function Home() {
-  const {alarms} = useOutletContext()
+export default function Home({collection=false}) {
+  const {reminders,now} = useOutletContext()
+  const alarmCount=reminders.filter(a=>nextAlarm(a,now) && !(a.resumeAt>now)).length
   const [lists,setLists] = useState(null)
   const [error,setError] = useState(false)
   useEffect(()=>{getLists().then(setLists).catch(()=>setError(true))},[])
+  if(collection) return <Goals lists={lists} collection/>
   const tasks = lists?.flatMap(list=>list.items.map(item=>({
     ...item, board:list.board, canFocus:isDoing(list.listTitle),
     label:list.board_title+' · '+columnLabel(list.listTitle)
   })))
   return <>
-    <Goals/>
+    <Goals lists={lists}/>
     <h2>Herramientas</h2>
     <div className="tools">
-      <Shortcut tool="kanban" title="Kanban">{tasks?.length ? tasks.length+(tasks.length===1?' tarea':' tareas')+' en Kanban' : 'Organiza tus tareas'}</Shortcut>
+      <Shortcut tool="kanban" title="Kanban">Organiza tus tareas</Shortcut>
       <Shortcut tool="pomodoro" title="Pomodoro">Inicia un bloque de enfoque</Shortcut>
       <Shortcut tool="meditation" title="Meditación">Respira a tu ritmo</Shortcut>
-      <Shortcut tool="alarms" title="Alarmas">{alarms.length ? alarms.length+' en este dispositivo' : 'Programa un recordatorio'}</Shortcut>
+      <Shortcut tool="alarms" title="Alarmas">{alarmCount ? alarmCount+(alarmCount===1?' recordatorio':' recordatorios') : 'Programa un recordatorio'}</Shortcut>
     </div>
     {error && <p role="alert">No se pudo consultar el tablero.</p>}
     {tasks?.length>0 && <section className="panel"><h2>Tareas del tablero</h2>

@@ -19,7 +19,14 @@ async function renew(refresh) {
   return data.access
 }
 
+export function localZone() {
+  return '?tz=' + encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC')
+}
+
 export async function request(endpoint, options = {}) {
+  if (options.method && (endpoint.startsWith('/kanban/items/') || endpoint==='/profile/activity/')) {
+    endpoint += localZone()
+  }
   const send = token => fetch(api + endpoint, {
     ...options, headers: {'Content-Type':'application/json', Authorization:'Bearer ' + token}
   })

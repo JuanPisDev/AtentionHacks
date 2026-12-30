@@ -1,3 +1,4 @@
+import {Achievements,Heatmap} from '../components/GoalHistory'
 import {Avatar, PhotoEditor} from '../components/Avatar'
 import {useEffect, useState} from 'react'
 import {useOutletContext} from 'react-router-dom'
@@ -15,10 +16,10 @@ function Statistics({goal}) {
     request('/profile/activity/?tz=' + encodeURIComponent(tz))
       .then(setData).catch(() => setFailed(true))
   }, [attempt,activityVersion])
-  if (failed) return <p role="alert">No se pudo cargar la actividad. <button onClick={() => {
+  if (failed) return <><p role="alert">No se pudo cargar la actividad. <button onClick={() => {
     setFailed(false)
     retry(n=>n+1)
-  }}>Reintentar</button></p>
+  }}>Reintentar</button></p><Heatmap/></>
   if (!data) return <p role="status">Cargando actividad…</p>
   const days = Object.entries(data.days)
   const today = days.at(-1)[1].focus
@@ -31,6 +32,7 @@ function Statistics({goal}) {
       <progress value={Math.min(today,goal)} max={goal} aria-label="Meta diaria de enfoque"/>
       <p>{today >= goal ? '¡Meta alcanzada!' : 'Te faltan ' + (goal-today) + ' min para alcanzar tu meta.'}</p>
     </div>
+    <Heatmap/>
     <section className="week">
       <h2>Últimos 7 días</h2>
       <p><i/> Enfoque <i/> Meditación · minutos</p>
@@ -133,7 +135,7 @@ function EditProfile({settings}) {
 export default function Profile() {
   const {profile,failed,reload} = useOutletContext()
   const {logout} = useAuth()
-  const [tab,setTab] = useState('Estadísticas')
+  const [tab,setTab] = useState(location.hash==='#logros'?'Logros':'Estadísticas')
   const name = profile && ([profile.first_name,profile.last_name].filter(Boolean).join(' ') || profile.username)
   return <div className="profile">
     <h1>Mi perfil</h1>
@@ -148,13 +150,13 @@ export default function Profile() {
             <p>Desde {new Date(profile.date_joined).toLocaleDateString('es-CO',{month:'long',year:'numeric'})}</p>
           </div>
           <div className="profile-menu">
-            {['Estadísticas','Cuenta','Configuración'].map(label=>
+            {['Estadísticas','Logros','Cuenta','Configuración'].map(label=>
               <button key={label} aria-pressed={tab===label} onClick={()=>setTab(label)}>{label}</button>)}
           </div>
         </aside>
         <section className="profile-content" aria-label={tab}>
           {tab==='Cuenta' && <PhotoEditor/>}
-          {tab==='Estadísticas' ? <Statistics goal={profile.daily_goal}/> :
+          {tab==='Logros' ? <Achievements/> : tab==='Estadísticas' ? <Statistics goal={profile.daily_goal}/> :
             <EditProfile key={tab} settings={tab==='Configuración'}/>}
         </section>
       </div>}

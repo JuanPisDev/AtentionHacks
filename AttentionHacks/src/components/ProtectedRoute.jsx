@@ -1,3 +1,4 @@
+import useGoals from './useGoals'
 import SessionPlayer from './SessionPlayer'
 import playerStyles from './PomodoroComponents/styles/PomodoroModal.module.css'
 import {Avatar} from './Avatar'
@@ -5,47 +6,8 @@ import {request} from '../services/api.js'
 import {Navigate, NavLink, Outlet, useLocation} from 'react-router-dom'
 import {useEffect, useState} from 'react'
 import {useAuth} from '../context/AuthContext'
-import alarmSound from '../assets/media/alarmSound.mp3'
-
-
-
-function readAlarms() {
-  try {
-    const saved = JSON.parse(localStorage.getItem('myAlarms'))
-    if (Array.isArray(saved)) return saved.map(alarm => {
-      if (alarm.repeatMode !== 'NO' || alarm.due) return alarm
-      const due = new Date()
-      const [hour,minute] = alarm.alarmTime.split(':').map(Number)
-      due.setHours(hour,minute,0,0)
-      if (due.getTime() < Date.now()) due.setDate(due.getDate()+1)
-      return {...alarm,due:due.getTime()}
-    })
-  } catch { /* El almacenamiento puede estar desactivado. */ }
-  return []
-}
-
-function Reminder({alarms,soundEnabled}) {
-  const [now, setNow] = useState(() => new Date())
-  const [dismissed, dismiss] = useState('')
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 1000)
-    return () => clearInterval(id)
-  }, [])
-  const time = now.toTimeString().slice(0,5)
-  const minute = now.toDateString() + time
-  const active = alarms.filter(a => a.alarmTime === time && (a.repeatMode === 'YES' ||
-    (a.due && Math.floor(a.due / 60000) === Math.floor(now.getTime() / 60000))))
-  const ringing = active.length > 0 && dismissed !== minute
-  useEffect(() => {
-    if (!ringing || !soundEnabled) return
-    const sound = new Audio(alarmSound)
-    sound.loop = true
-    sound.play().catch(() => {}) // El aviso visual sigue disponible.
-    return () => sound.pause()
-  }, [ringing,soundEnabled])
-  return ringing && <aside className="ring" role="alert">{time} · {active.map(a => a.alarmName).join(', ')}
-    <button onClick={() => dismiss(minute)}>Detener</button></aside>
-}
+import Reminder from './AlarmsComponents/Reminder'
+import {floorMinute,readAlarms,withHabits} from '../services/alarmClock'
 
 export default function ProtectedRoute() {
   const {isAuthenticated} = useAuth()
@@ -72,7 +34,10 @@ export default function ProtectedRoute() {
     if (!isAuthenticated) return
     let current = true
     request('/profile/').then(data => {
-      if (current) setProfile(data)
+      if (current) {
+        setSaved(readAlarms('alarms:'+data.id))
+        setProfile(data)
+      }
     }).catch(() => { if (current) setFailed(true) })
     return () => { current = false }
   }, [isAuthenticated,attempt])
@@ -82,10 +47,36 @@ export default function ProtectedRoute() {
       .catch(() => setActivityError(true))
   }
   const {pathname} = useLocation()
-  const [alarms, setAlarms] = useState(readAlarms)
-  useEffect(() => {
-    if (isAuthenticated) localStorage.setItem('myAlarms', JSON.stringify(alarms))
-  }, [alarms,isAuthenticated])
+  const goals = useGoals(isAuthenticated,pathname,activityVersion)
+  const [saved,setSaved]=useState([])
+  const [now,setNow]=useState(()=>floorMinute(Date.now()))
+  const [storageError,setStorageError]=useState(false)
+  useEffect(()=>{
+    const refresh=()=>setNow(floorMinute(Date.now()))
+    const timer=setInterval(refresh,1000)
+    document.addEventListener('visibilitychange',refresh)
+    return ()=>{
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange',refresh)
+    }
+  },[])
+  useEffect(()=>{
+    if(!profile || !isAuthenticated) return
+    try {
+      localStorage.setItem('alarms:'+profile.id,JSON.stringify(saved))
+      localStorage.removeItem('myAlarms')
+    } catch { setStorageError(true) }
+  },[saved,profile,isAuthenticated])
+  const reminders=withHabits(saved,goals.goalData?.goals || [])
+  const alarms=saved.filter(a=>!a.goalId)
+  function saveAlarm(alarm,remove=false) {
+    setSaved(previous=>{
+      const rest=previous.filter(a=>a.id!==alarm.id)
+      if(remove) return rest
+      const {id,goalId,days,enabled,resumeAt,dismissed,snooze}=alarm
+      return [...rest,goalId?{id,goalId,days,enabled,resumeAt,dismissed,snooze}:alarm]
+    })
+  }
   if (!isAuthenticated) return <Navigate to="/auth" state={{from:pathname}} replace/>
   return <>
     <header className="bar">
@@ -96,9 +87,10 @@ export default function ProtectedRoute() {
         <Avatar profile={profile}/>
       </NavLink>
     </header>
-    <Reminder alarms={alarms} soundEnabled={profile?.alarm_sound}/>
+     {storageError && <p role="alert">No se pudieron guardar las alarmas en este navegador.</p>}
+    {profile && <Reminder goals={goals} alarms={reminders} now={now} saveAlarm={saveAlarm} soundEnabled={profile.alarm_sound}/>}
     {activityError && <div className="ring" role="alert">No se guardó la sesión en las estadísticas.<button onClick={() => setActivityError(false)}>Cerrar</button></div>}
-    <main className="workspace"><Outlet context={{startSession,sessions,expandSession:setExpanded,activityVersion,alarms,setAlarms,profile,setProfile,failed,reload:()=>{setFailed(false);retry(n=>n+1)},record}}/></main>
+    <main className="workspace"><Outlet context={{...goals,startSession,sessions,expandSession:setExpanded,activityVersion,alarms,reminders,saveAlarm,now,profile,setProfile,failed,reload:()=>{setFailed(false);retry(n=>n+1)},record}}/></main>
     {sessions.length>0 && <>
       <div aria-hidden="true" style={{height:sessions.length*90}}/>
       <div className={playerStyles.dock}>

@@ -1,0 +1,118 @@
+.streak{position:relative}
+.streak .open-history{position:absolute;inset:0;background:transparent;border-radius:inherit}
+.streak .open-history:hover{background:#ffffff08}
+.trophy-link,.award a,.goal-dialog a{color:var(--green);font-weight:650}
+.trophy-link{margin-left:auto}
+.goals>.goal-heading{flex-wrap:wrap}
+.goal-dialog{
+  margin:auto;width:min(92vw,520px);max-height:92dvh;overflow:auto;overscroll-behavior:contain;
+  padding:clamp(15px,4vw,28px);border:0;border-radius:24px;color:#183b35;
+  background:linear-gradient(155deg,#e2f8ed,white 30%);box-shadow:0 24px 70px #0c322a45;
+}
+.goal-dialog::backdrop{background:#0f2926ac;backdrop-filter:blur(4px)}
+.g-row,.calendar-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.goal-dialog>.g-row:first-child{margin-bottom:18px;flex-wrap:nowrap}
+.goal-dialog>.g-row:first-child button{padding:4px 12px;font-size:1.4rem}
+.goal-dialog form,.goal-dialog fieldset,.award,.heat{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.goal-dialog fieldset{border:1px solid var(--line);padding:14px;border-radius:14px;min-width:0;max-height:200px;overflow:auto}
+.goal-dialog input,.goal-dialog select{margin-top:5px;font-weight:400}
+.goal-dialog .g-check{display:flex;gap:10px;align-items:center;overflow-wrap:anywhere}
+.g-check input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--green)}
+.goal-dialog form p{font-size:.9rem}
+.goal-dialog form button.create{padding:14px;background:var(--green);color:white}
+.milestone{display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid var(--line);padding-top:14px;width:100%}
+.milestone strong{flex:1 0 100%;color:var(--green)}
+.goal-grid .milestone button:last-child{background:var(--green);color:white}
+.calendar-summary,.trophy{background:radial-gradient(ellipse at bottom right,#287c68,transparent 75%),#123d36;color:white;border-radius:18px;padding:20px}
+.calendar-summary span,.trophy small{color:var(--mint)}
+.trophy p{color:#ddf5ec;margin-top:10px}
+.trophy h2{font-size:1.6rem;overflow-wrap:anywhere}
+.month-nav{margin:18px 0 12px}
+.month-nav strong:first-letter{ text-transform:uppercase }
+.month-nav button{font-size:1.35rem;padding:5px 15px}
+.month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(4px,1vw,9px);text-align:center;justify-items:center}
+.month-grid b{font-size:.8rem;color:var(--muted)}
+.month-grid button{background:#eef4f1;border-radius:50%;width:100%;max-width:48px;aspect-ratio:1;padding:0;font-size:.91rem}
+.month-grid button:disabled{cursor:default;background:transparent;opacity:.35}
+.month-grid .earned{background:var(--green);color:white}
+.month-grid button[aria-pressed=true],.month-grid button:enabled:hover{outline:2px solid #31a989;outline-offset:1px}
+.history-links{margin:18px 0}
+.history-links button{font-size:.86rem;padding:8px}
+.daily-detail{padding:16px;border-radius:14px;background:#eff6f2;overflow-wrap:anywhere}
+.daily-detail p{margin-top:6px;font-size:.9rem}
+.profile-content{grid-template-columns:minmax(0,1fr)}
+.heat{min-width:0;border-bottom:1px solid var(--line);padding-bottom:20px}
+.heat-scroll{overflow-x:auto;scrollbar-width:thin}
+.heat-matrix{display:grid;grid-template-columns:22px 1fr;padding-top:23px}
+.heat-labels{display:grid;grid-template-rows:repeat(7,1fr);gap:3px;text-align:center;padding:4px 0 10px;font-size:10px;line-height:1;align-items:center;position:sticky;left:0;background:white;z-index:1}
+.heat-grid button[data-month]{position:relative}
+.heat-grid button[data-month]::before{content:attr(data-month);position:absolute;bottom:calc(100% + 4px);left:0;white-space:nowrap;font-size:11px;color:var(--muted)}
+.heat-grid{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:minmax(13px,1fr);gap:3px;padding:4px 4px 10px}
+.heat [data-level]{display:block;border-radius:3px;padding:0;background:#e6efe9;aspect-ratio:1;min-width:0}
+.heat [data-level="1"]{background:#b3e6c9}
+.heat [data-level="2"]{background:#75cda7}
+.heat [data-level="3"]{background:#2d9b79}
+.heat [data-level="4"]{background:#125644}
+.heat-grid button[aria-pressed=true],.heat-grid button:enabled:hover{outline:2px solid #224d45;outline-offset:1px}
+.heat-grid button:disabled{background:#f4f7f5;opacity:1;cursor:default}
+.heat-key{display:flex;gap:5px;align-items:center;justify-content:flex-end;font-size:.8rem;color:var(--muted)}
+.heat-key i{width:13px}
+.ring{max-width:94vw;flex-wrap:wrap;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes goal-in{from{opacity:0;transform:translateY(8px) scale(.96)}}
+  .goal-dialog[open],.month-grid button,.trophy,.milestone{animation:goal-in .22s ease-out backwards}
+  .week-dots .hit{animation:goal-in .35s ease-out}
+}
+@media(max-width:540px){
+  .goals>.goal-heading h2{width:100%}
+  .trophy-link{margin-left:0}
+  .month-grid button{font-size:.8rem}
+  .goal-dialog h2{font-size:1.2rem}
+  .ring{width:94vw}
+  .heat-grid{grid-auto-columns:17px}
+  .profile-menu button{flex:1 1 42%;text-align:center}
+}
+
+.goal-actions .remove,.decision [role=alert]{color:#a73238}
+.goal-dropdown{width:100%;min-width:0}
+.goal-dropdown .goal-trigger,.kind-options button{display:flex;align-items:center;text-align:left;gap:10px;width:100%;overflow-wrap:anywhere}
+.goal-chevron{flex:none;margin-left:auto}
+.goal-trigger[aria-expanded=true] .goal-chevron,.goal-number button:last-child svg{transform:rotate(180deg)}
+.goal-grid h3 .goal-trigger{font:inherit;color:inherit;background:transparent;padding:0;min-height:44px}
+.goal-grid h3 .goal-trigger:hover{color:var(--green)}
+.goal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.goal-actions button{flex:1;min-height:44px}
+.goal-actions button.remove{background:#fff0ef}
+.goal-kind .goal-trigger,.kind-options button{padding:6px 10px;border:1px solid var(--line);background:white;border-radius:14px}
+.goal-kind .goal-trigger{margin-top:6px}
+.kind-options{display:grid;gap:5px;margin-top:6px;max-height:min(38dvh,320px);overflow:auto;overscroll-behavior:contain;padding:4px}
+.kind-options button[aria-pressed=true],.goal-kind button:hover{background:#edf9f2;border-color:var(--green)}
+.kind-art{flex:0 0 clamp(52px,15vw,78px);border-radius:10px;background:var(--wash,#e4f6ee);color:var(--accent,var(--green))}
+.kind-art svg{display:block;width:100%}
+.goal-number{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;margin-top:6px}
+.goal-dialog .goal-number input{margin:0;appearance:textfield;text-align:center;font-weight:600;min-width:0}
+.goal-number input::-webkit-inner-spin-button,.goal-number input::-webkit-outer-spin-button{appearance:none}
+.goal-number button{padding:0;min-height:48px;color:var(--green);display:grid;place-items:center}
+.goal-number svg{margin:0}
+.goal-dialog.decision{width:min(92vw,430px)}
+.decision p{margin:14px 0 22px;line-height:1.55;overflow-wrap:anywhere}
+.decision>div{display:flex;gap:10px;flex-wrap:wrap}
+.decision button{flex:1 1 130px;border-radius:14px;padding:12px;background:#e5f3ed;color:var(--green);font-weight:650}
+.decision button:last-child{background:var(--green);color:white}
+.decision button.danger{background:#ac343b}
+.decision button:hover{filter:brightness(.94)}
+
+.goal-grid .goal-thumb{flex-basis:62px;background:transparent;opacity:.84}
+.goal-trigger>span:nth-child(2){min-width:0}
+.goals .all-goals{display:block;width:fit-content;margin:16px auto 0;padding:12px 18px;border-radius:14px;color:var(--green);font-weight:650;background:#e8f1ed}
+.all-goals:hover{background:#d6eae1}
+.habit-scenes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:8px 0}
+.habit-style .habit-scenes button{padding:2px;background:white;border:2px solid var(--line);min-height:46px}
+.habit-scenes svg{display:block;width:100%}
+.habit-style .habit-scenes button[aria-pressed=true]{border-color:var(--green);background:#e7f7ef}
+.habit-colors,.habit-colors label{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.habit-style .habit-colors button{width:40px;height:40px;background:var(--tone);border-radius:50%;border:6px solid white;padding:0}
+.habit-style .habit-colors button[aria-pressed=true]{box-shadow:inset 0 0 0 2px white,0 0 0 2px var(--green)}
+.habit-colors label{gap:8px;margin-left:6px}
+.habit-colors input[type=color]{cursor:pointer;width:46px;height:40px;padding:3px;margin:0}
+.goal-grid .goal-dialog button.create{color:white;background:var(--green)}

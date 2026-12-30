@@ -1,3 +1,4 @@
+import {PublicAchievement} from './components/GoalHistory'
 import Boards from "./pages/Boards.jsx"
 import Profile from "./pages/Profile.jsx"
 import { Navigate, Routes, Route } from 'react-router-dom'
@@ -15,10 +16,12 @@ function App() {
   return (
     <Routes>
 
+      <Route path="/logros/:token" element={<PublicAchievement/>}/>
       <Route path="/auth" element={<Auth />}/>
 
       <Route element={<ProtectedRoute/>}>
         <Route path="/" element={<Home />} />
+        <Route path="/metas" element={<Home collection />} />
         <Route path="/perfil" element={<Profile />} />
         <Route path="/pomodoro" element={<Pomodoro />} />
         <Route path="/alarms" element={<Alarms />} />

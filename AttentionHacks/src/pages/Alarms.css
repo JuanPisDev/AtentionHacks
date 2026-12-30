@@ -1,0 +1,31 @@
+.alarm-page{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+.alarm-page h1,.alarm-page h2,.alarm-notice h3{margin:0;overflow-wrap:anywhere}
+.alarm-top,.alarm-hero,.alarm-options,.alarm-notice{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.alarm-top,.alarm-hero{justify-content:space-between}
+.alarm-hero{padding:clamp(18px,3vw,32px);background:linear-gradient(110deg,#dbf5e7,#eaf5fb);border-radius:24px;flex-wrap:nowrap}
+.alarm-hero svg{width:min(24%,155px);color:#2775a1;flex:none}
+.alarm-hero small,.alarm-status{color:var(--green);font-weight:650}
+.alarm-hero h2{margin:8px 0}
+.alarm-hero p,.alarm-card p{font-size:.93rem;line-height:1.5}
+.alarm-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.alarm-card{padding:20px;border-radius:20px;border:1px solid var(--line);background:white;display:flex;flex-direction:column;gap:8px;min-width:0}
+.alarm-card h2{font-size:1.16rem}
+.alarm-card[data-muted=true]{background:#f5f8f7;color:#526660}
+.alarm-card>.alarm-top{position:relative}
+.alarm-card .alarm-switch{position:absolute;right:0;top:6px}
+.alarm-card .goal-trigger{width:fit-content;min-height:44px;padding:0;background:transparent}
+.alarm-card .goal-trigger:hover{color:var(--green)}
+.alarm-card .alarm-options{padding:10px 0;border-bottom:1px solid var(--line)}
+.alarm-card>button{margin-top:auto;align-self:flex-start}
+.alarm-top strong{font-size:2rem;font-variant-numeric:tabular-nums}
+.alarm-top .alarm-switch{width:54px;height:32px;padding:4px;border-radius:20px;background:#748581}
+.alarm-switch:before{content:'';display:block;width:24px;height:24px;border-radius:50%;background:white;transition:transform .18s}
+.alarm-top .alarm-switch[aria-checked=true],.alarm-form button[aria-pressed=true]{background:var(--green);color:white}
+.alarm-switch[aria-checked=true]:before{transform:translateX(22px)}
+.alarm-options button{font-size:.9rem;min-height:42px;padding:8px 12px}
+.alarm-options .alarm-delete{background:transparent;color:#a73238}
+.alarm-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.alarm-week button{padding:0;min-height:44px;font-size:.9rem}
+.alarm-notice h3{width:100%}
+.alarm-notice+.alarm-notice{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
+.alarm-form input{min-width:0}

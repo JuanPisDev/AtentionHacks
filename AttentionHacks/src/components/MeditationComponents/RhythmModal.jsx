@@ -1,3 +1,4 @@
+import guide from './styles/RhythmModalStyles.module.css'
 import {useEffect, useRef, useState} from 'react'
 import styles from '../PomodoroComponents/styles/PomodoroModal.module.css'
 import {cycleLength,phases} from './breathing'
@@ -6,6 +7,10 @@ const defaults = {title:'',minutes:5,inhale:5,hold_in:0,exhale:5,hold_out:0}
 
 export default function RhythmModal({timer=defaults,mode,start,onClose,save}) {
   const dialog = useRef(null)
+  const [duration,setDuration] = useState(String(timer.minutes))
+  function adjust(step) {
+    setDuration(value=>String(Math.max(1,Math.min(1440,Math.round(Number(value))+step))))
+  }
   const [busy,setBusy] = useState(false)
   const [error,setError] = useState('')
   useEffect(()=>{dialog.current.showModal()},[])
@@ -54,7 +59,15 @@ export default function RhythmModal({timer=defaults,mode,start,onClose,save}) {
             </div>
             <p>Cada ciclo dura {cycleLength(timer)} segundos.</p>
           </>}
-          <label>Duración (minutos)<input name="minutes" type="number" required min="1" max="1440" defaultValue={timer.minutes}/></label>
+          <div>
+            <label htmlFor="meditation-minutes">Duración (minutos)</label>
+            <div className={guide.stepper}>
+              <button type="button" aria-label="Restar un minuto" disabled={Number(duration)<=1} onClick={()=>adjust(-1)}>−</button>
+              <input id="meditation-minutes" name="minutes" type="number" inputMode="numeric"
+                required min="1" max="1440" value={duration} onChange={e=>setDuration(e.target.value)}/>
+              <button type="button" aria-label="Sumar un minuto" disabled={Number(duration)>=1440} onClick={()=>adjust(1)}>+</button>
+            </div>
+          </div>
         </>}
         {error && <p role="alert">{error}</p>}
         <div className={styles.buttons}>
