@@ -39,6 +39,7 @@ function SignInForm(){
             );
             const data = await response.json();
 
+            if(response.status===429) throw new Error("Demasiados intentos. Espera un minuto.");
             if(!response.ok){
                 throw new Error(
                     "Correo o contraseña incorrectos."

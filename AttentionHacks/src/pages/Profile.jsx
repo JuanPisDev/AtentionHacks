@@ -61,6 +61,7 @@ function Statistics({goal}) {
 }
 
 function EditProfile({settings}) {
+  const {logout}=useAuth()
   const {profile,setProfile} = useOutletContext()
   const [busy,setBusy] = useState(false)
   const [error,setError] = useState('')
@@ -85,6 +86,7 @@ function EditProfile({settings}) {
     setBusy(true)
     try {
       const updated = await request('/profile/',{method:'PATCH',body:JSON.stringify(values)})
+      if(values.new_password) return logout()
       setProfile(previous=>({...updated,avatar:previous.avatar}))
       setPassword('')
       setEmail(updated.email)
@@ -116,6 +118,7 @@ function EditProfile({settings}) {
           <label>Apellido<input name="last_name" autoComplete="family-name" maxLength={150} defaultValue={profile.last_name}/></label>
         </div>
         <label>Nombre de usuario<input name="username" autoComplete="username" required maxLength={150} defaultValue={profile.username}/></label>
+        <small>{profile.email_verified?'Correo verificado ✓':'Correo pendiente de verificación · Revisa tu bandeja de entrada'}</small>
         <label>Correo electrónico<input name="email" autoComplete="email" type="email" value={email} required onChange={e=>setEmail(e.target.value)}/></label>
         <h2>Seguridad</h2>
         <p>Deja estos campos vacíos para conservar tu contraseña.</p>

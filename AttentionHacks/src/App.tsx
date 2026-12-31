@@ -1,22 +1,26 @@
+import {lazy,Suspense} from 'react'
 import {PublicAchievement} from './components/GoalHistory'
-import Boards from "./pages/Boards.jsx"
-import Profile from "./pages/Profile.jsx"
 import { Navigate, Routes, Route } from 'react-router-dom'
 import './App.css'
-import Home from './pages/Home.jsx'
 import Auth from './pages/Auth.jsx'
-import Alarms from './pages/Alarms.jsx'
-import Kanban from './pages/Kanban.jsx'
-import Meditation from './pages/Meditation.jsx'
-import Pomodoro from './pages/Pomodoro.jsx'
-import ProtectedRoute from './components/ProtectedRoute.jsx'
+
+const Boards = lazy(()=>import('./pages/Boards.jsx'))
+const Profile = lazy(()=>import('./pages/Profile.jsx'))
+const Home = lazy(()=>import('./pages/Home.jsx'))
+const Alarms = lazy(()=>import('./pages/Alarms.jsx'))
+const Kanban = lazy(()=>import('./pages/Kanban.jsx'))
+const Meditation = lazy(()=>import('./pages/Meditation.jsx'))
+const Pomodoro = lazy(()=>import('./pages/Pomodoro.jsx'))
+const ProtectedRoute = lazy(()=>import('./components/ProtectedRoute.jsx'))
 
 function App() {
 
   return (
+    <Suspense fallback={<p role="status">Cargando…</p>}>
     <Routes>
 
       <Route path="/logros/:token" element={<PublicAchievement/>}/>
+      <Route path="/auth/confirmacion" element={<Auth />}/>
       <Route path="/auth" element={<Auth />}/>
 
       <Route element={<ProtectedRoute/>}>
@@ -31,6 +35,7 @@ function App() {
       </Route>
     <Route path="*" element={<Navigate to="/" replace/>}/>
     </Routes>
+    </Suspense>
 
     
   )

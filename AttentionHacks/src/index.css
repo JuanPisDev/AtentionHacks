@@ -74,3 +74,9 @@ nav a{flex:auto;text-align:center}
 .brand img{width:30px}
 nav a{padding:9px;font-size:.85rem}
 }
+.access-help,.account-link,.account-link form{display:grid;gap:14px;margin-top:18px}
+.access-help{gap:2px}
+.access-help button{background:transparent;color:var(--green);font-size:.94rem}
+.access-help button:hover{text-decoration:underline}
+.account-link input{margin-top:6px}
+.account-link [role=alert]{color:#a73238}

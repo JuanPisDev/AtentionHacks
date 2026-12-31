@@ -1,4 +1,4 @@
-export const api = (import.meta.env?.VITE_API_URL || (import.meta.env?.DEV ? '/api' : 'http://127.0.0.1:8000/api')).replace(/\/$/, '')
+export const api = (import.meta.env?.VITE_API_URL || '/api').replace(/\/$/, '')
 
 let pending
 async function renew(refresh) {
@@ -44,6 +44,9 @@ export async function request(endpoint, options = {}) {
       await pending.promise
     }
     response = await send(sessionStorage.getItem('accessToken'))
+  }
+  if (response.status===401 && !refresh && sessionStorage.getItem('accessToken')===token) {
+    window.dispatchEvent(new Event('session-expired'))
   }
   if (response.status === 400) {
     const details = await response.json()

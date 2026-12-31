@@ -2,17 +2,17 @@ import {api} from "../../services/api"
 import {useState} from 'react';
 import styles from "../AuthComponents/styles/AuthFormStyles.module.css"
 
-function SignUpForm(){
+function SignUpForm({onRegistered}){
 
     const [error, setError] = useState("");
-    const [message, setMessage] = useState("");
+
     const [isLoading, setIsLoading] = useState(false);
 
     async function handleSubmit(event){
             event.preventDefault();
 
             setError("");
-            setMessage("");
+
             setIsLoading(true);
 
             const form = event.currentTarget;
@@ -62,8 +62,7 @@ function SignUpForm(){
                         errorMessages || "No se pudo crear la cuenta."
                     );
                 }
-                setMessage("Cuenta creada. Selecciona Ingresar para iniciar sesión.");
-                form.reset();
+                onRegistered(userData.email);
             } catch(err){
                 setError(
                         err instanceof Error && !(err instanceof TypeError) && !(err instanceof SyntaxError)
@@ -105,11 +104,6 @@ function SignUpForm(){
                 {error && (
                     <p role='alert' className={styles.error}>
                         {error}
-                    </p>
-                )}
-                {message && (
-                    <p role='status' className={styles.success}>
-                        {message}
                     </p>
                 )}
                 <button className={styles.submitButton} type="submit" disabled={isLoading}>
