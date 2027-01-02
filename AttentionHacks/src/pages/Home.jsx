@@ -1,3 +1,4 @@
+import Skeleton from '../components/Skeleton'
 import {nextAlarm} from '../services/alarmClock'
 import {GoalEditor,GoalCard} from '../components/GoalEditor'
 import {Calendar} from '../components/GoalHistory'
@@ -15,7 +16,7 @@ function Goals({lists,collection=false}) {
   const [editing,setEditing]=useState(false)
   const [calendar,show]=useState(false)
   const warning = error && <p role="alert">{error} <button onClick={reloadGoals}>Actualizar</button></p>
-  if (!data) return warning || <p role="status">Cargando tu racha…</p>
+  if (!data) return warning || <Skeleton kind={collection?'goals':'home'} label="Cargando metas y racha"/>
   const recent=[...data.goals].reverse()
   const reached = data.focus>=data.daily_goal
   return <>
@@ -94,6 +95,7 @@ export default function Home({collection=false}) {
       <Shortcut tool="alarms" title="Alarmas">{alarmCount ? alarmCount+(alarmCount===1?' recordatorio':' recordatorios') : 'Programa un recordatorio'}</Shortcut>
     </div>
     {error && <p role="alert">No se pudo consultar el tablero.</p>}
+    {!error && !lists && <Skeleton kind="tasks" label="Cargando tareas"/>}
     {tasks?.length>0 && <section className="panel"><h2>Tareas del tablero</h2>
       {tasks.slice(0,4).map(task=><Link className="task" key={task.id} to={task.canFocus ? '/pomodoro' : '/kanban/'+task.board}
         state={task.canFocus ? {task:task.text} : null}>

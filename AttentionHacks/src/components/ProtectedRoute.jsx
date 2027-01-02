@@ -1,3 +1,4 @@
+import {RouteSkeleton} from './Skeleton'
 import {calendarAlarms} from '../services/planner'
 import useGoals from './useGoals'
 import SessionPlayer from './SessionPlayer'
@@ -5,7 +6,7 @@ import playerStyles from './PomodoroComponents/styles/PomodoroModal.module.css'
 import {Avatar} from './Avatar'
 import {request} from '../services/api.js'
 import {Navigate, NavLink, Outlet, useLocation} from 'react-router-dom'
-import {useEffect, useState} from 'react'
+import {Suspense,useEffect, useState} from 'react'
 import {useAuth} from '../context/AuthContext'
 import Reminder from './AlarmsComponents/Reminder'
 import {floorMinute,readAlarms,withHabits} from '../services/alarmClock'
@@ -102,13 +103,13 @@ export default function ProtectedRoute() {
       {pathname.startsWith('/kanban/') ? <NavLink className="back-home" to="/kanban">← Tableros</NavLink> :
         pathname !== '/' && <NavLink className="back-home" to="/">← Inicio</NavLink>}
       <NavLink className="profile-link" to="/perfil" aria-label="Abrir perfil">
-        <Avatar profile={profile}/>
+        {!profile && !failed?<span className="avatar sk-avatar" aria-hidden="true"/>:<Avatar profile={profile}/>}
       </NavLink>
     </header>
      {storageError && <p role="alert">No se pudieron guardar las alarmas en este navegador.</p>}
     {profile && <Reminder goals={goals} alarms={reminders} now={now} saveAlarm={saveAlarm} soundEnabled={profile.alarm_sound}/>}
     {activityError && <div className="ring" role="alert">No se guardó la sesión en las estadísticas.<button onClick={() => setActivityError(false)}>Cerrar</button></div>}
-    <main className="workspace"><Outlet context={{...goals,plan,savePlan,planFailed,startSession,sessions,expandSession:setExpanded,activityVersion,alarms,reminders,saveAlarm,now,profile,setProfile,failed,reload:()=>{setFailed(false);retry(n=>n+1)},record}}/></main>
+    <main className="workspace"><Suspense key={pathname} fallback={<RouteSkeleton/>}><Outlet context={{...goals,plan,savePlan,planFailed,startSession,sessions,expandSession:setExpanded,activityVersion,alarms,reminders,saveAlarm,now,profile,setProfile,failed,reload:()=>{setFailed(false);retry(n=>n+1)},record}}/></Suspense></main>
     {sessions.length>0 && <>
       <div aria-hidden="true" style={{height:sessions.length*90}}/>
       <div className={playerStyles.dock}>

@@ -1,3 +1,4 @@
+import Skeleton from './Skeleton'
 import {useOutletContext} from 'react-router-dom'
 import {useEffect, useState} from 'react'
 import {request} from '../services/api'
@@ -53,7 +54,7 @@ export default function TimerGallery({kind,endpoint, noun, createLabel, Card, Mo
       Abrir sesión · {active.timer.title} ↗
     </button>}
     {error ? <p role="alert">No se pudieron cargar {noun}. <button onClick={load}>Reintentar</button></p> :
-      !timers ? <p role="status">Cargando {noun}…</p> :
+      !timers ? <Skeleton kind="timers" label={'Cargando '+noun}/> :
       <div className={styles.gallery}>
         <button className={styles.add} onClick={()=>setDialog({mode:'edit'})}>
           <span aria-hidden="true">

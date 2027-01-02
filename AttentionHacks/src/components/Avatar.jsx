@@ -1,3 +1,4 @@
+import './Avatar.css'
 import {useState} from 'react'
 import {useOutletContext} from 'react-router-dom'
 import {request} from '../services/api'

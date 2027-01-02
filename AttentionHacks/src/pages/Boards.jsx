@@ -1,3 +1,4 @@
+import Skeleton from '../components/Skeleton'
 import {defaultColumnLabels} from '../services/kanbanLabels'
 import {useEffect, useRef, useState} from 'react'
 import {Link, useNavigate} from 'react-router-dom'
@@ -82,7 +83,7 @@ export default function Boards() {
       <button className="create" onClick={()=>setCreating(true)}>+ Nuevo tablero</button>
     </div>
     {failed ? <p role="alert">No se pudieron cargar tus tableros. <button onClick={load}>Reintentar</button></p> :
-      !boards ? <p role="status">Cargando tableros…</p> :
+      !boards ? <Skeleton kind="boards" label="Cargando tableros"/> :
       <div className="tools boards">
         {boards.map(board=><Link key={board.id} to={'/kanban/'+board.id}
           className={'shortcut board-card '+icons[board.icon][1]}>

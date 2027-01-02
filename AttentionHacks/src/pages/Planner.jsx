@@ -1,3 +1,4 @@
+import Skeleton from '../components/Skeleton'
 import {useEffect,useRef,useState} from 'react'
 import {useOutletContext,useSearchParams} from 'react-router-dom'
 import {Dialog} from '../components/GoalHistory'
@@ -122,7 +123,7 @@ export default function Planner() {
   useEffect(()=>{
     if(scroll.current) scroll.current.scrollTop=7*60
   },[ready])
-  if(!plan) return <p role="status">{planFailed?'No se pudo cargar el calendario. Recarga la página.':'Cargando calendario…'}</p>
+  if(!plan) return planFailed?<p role="alert">No se pudo cargar el calendario. Recarga la página.</p>:<Skeleton kind="calendar" label="Cargando calendario"/>
   function open(value) {fail('');show(value)}
   function reserve(d,start) {
     open({...presets[0],date:d,start,end:start+60,alarm:false,days:[]})

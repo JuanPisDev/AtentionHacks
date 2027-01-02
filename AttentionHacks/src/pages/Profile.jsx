@@ -1,10 +1,11 @@
+import './Profile.css'
+import Skeleton from '../components/Skeleton'
 import {Achievements,Heatmap} from '../components/GoalHistory'
 import {Avatar, PhotoEditor} from '../components/Avatar'
 import {useEffect, useState} from 'react'
 import {useOutletContext} from 'react-router-dom'
 import {useAuth} from '../context/AuthContext'
 import {request} from '../services/api'
-import './Profile.css'
 
 function Statistics({goal}) {
   const {activityVersion} = useOutletContext()
@@ -20,7 +21,7 @@ function Statistics({goal}) {
     setFailed(false)
     retry(n=>n+1)
   }}>Reintentar</button></p><Heatmap/></>
-  if (!data) return <p role="status">Cargando actividad…</p>
+  if (!data) return <Skeleton kind="stats" label="Cargando estadísticas"/>
   const days = Object.entries(data.days)
   const today = days.at(-1)[1].focus
   const peak = Math.max(1,...days.map(([,d])=>d.focus+d.meditation))
@@ -143,7 +144,7 @@ export default function Profile() {
   return <div className="profile">
     <h1>Mi perfil</h1>
     {failed ? <p role="alert">No se pudo cargar la cuenta. <button onClick={reload}>Reintentar</button></p> :
-      !profile ? <p role="status">Cargando perfil…</p> :
+      !profile ? <Skeleton kind="profile" label="Cargando perfil"/> :
       <div className="profile-layout">
         <aside>
           <div className="identity">

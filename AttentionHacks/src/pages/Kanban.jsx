@@ -1,3 +1,4 @@
+import Skeleton from '../components/Skeleton'
 import {columnLabel, defaultColumns, defaultColumnLabels} from '../services/kanbanLabels'
 import TitleActions from '../components/KanbanComponents/TitleActions'
 import {useNavigate, useParams} from 'react-router-dom'
@@ -154,7 +155,7 @@ function BoardPage({boardId}) {
       setEditing(false)
     }}/>}
     {error ? <p role="alert">{error} <button onClick={load}>Actualizar</button></p> :
-      loading ? <p role="status">Actualizando tablero…</p> :
+      loading ? <Skeleton kind="board" label="Cargando listas del tablero"/> :
       <>
         {moveError && <p role="alert">{moveError} <button onClick={load}>Actualizar</button></p>}
         <div inert={moving} aria-busy={moving} onDragEnd={endDrag}>

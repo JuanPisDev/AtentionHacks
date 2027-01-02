@@ -1,3 +1,4 @@
+import {RouteSkeleton} from './components/Skeleton'
 import {lazy,Suspense} from 'react'
 import {PublicAchievement} from './components/GoalHistory'
 import { Navigate, Routes, Route } from 'react-router-dom'
@@ -17,7 +18,7 @@ const ProtectedRoute = lazy(()=>import('./components/ProtectedRoute.jsx'))
 function App() {
 
   return (
-    <Suspense fallback={<p role="status">Cargando…</p>}>
+    <Suspense fallback={<RouteSkeleton shell/>}>
     <Routes>
 
       <Route path="/logros/:token" element={<PublicAchievement/>}/>

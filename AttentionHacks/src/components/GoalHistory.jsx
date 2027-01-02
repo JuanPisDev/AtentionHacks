@@ -1,3 +1,4 @@
+import Skeleton from './Skeleton'
 import {useEffect,useRef,useState} from 'react'
 import {useOutletContext,useParams} from 'react-router-dom'
 import {api} from '../services/api'
@@ -64,13 +65,13 @@ export function Calendar({data,close}) {
 }
 
 export function Heatmap() {
-  const {goalData:data}=useOutletContext()
+  const {goalData:data,goalError}=useOutletContext()
   const [selected,select]=useState(null)
   const [calendar,show]=useState(false)
   const scroll=useRef(null)
   const today=data?.today
   useEffect(()=>{if (scroll.current) scroll.current.scrollLeft=scroll.current.scrollWidth},[today])
-  if (!data) return null
+  if (!data) return goalError?<p role="alert">{goalError}</p>:<Skeleton kind="heat" label="Cargando actividad anual"/>
   const days=[]
   const cursor=date(today)
   cursor.setDate(cursor.getDate()-363)
@@ -121,6 +122,7 @@ export function Achievements() {
     <h2>Logros</h2>
     <p>Los logros personales solo los ves tú. Un enlace público muestra el título, los días y la fecha. Al volverlo personal se desactiva el enlace.</p>
     {goalError && <p role="alert">{goalError}</p>}
+    {!goalData && !goalError && <Skeleton kind="award" label="Cargando logros"/>}
     {goalData?.achievements.length===0 && <p>Cuando alcances una meta, elige «Guardar logro» en Inicio.</p>}
     {goalData?.achievements.map(a=><article className="award" key={a.id}>
       <Trophy award={a}/>
@@ -145,6 +147,6 @@ export function PublicAchievement() {
     return ()=>{active=false}
   },[token])
   return <main className="workspace"><h1>AttentionHacks</h1>
-    {award?<Trophy award={award}/>:<p>{award===null?'Cargando…':'Este logro no está disponible.'}</p>}
+    {award?<Trophy award={award}/>:award===null?<Skeleton kind="award" label="Cargando logro"/>:<p>Este logro no está disponible.</p>}
   </main>
 }
