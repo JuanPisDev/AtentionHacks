@@ -1,0 +1,30 @@
+.planner{display:grid;gap:16px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.plan-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.plan-row h1{margin:0 auto 0 0}
+.plan-row input{width:auto;max-width:100%;min-width:0}
+.plan-row button{min-height:42px;padding:8px 12px}
+.plan-row [aria-pressed=true],.plan-date[aria-pressed=true]{background:var(--green);color:white}
+.plan-scroll{overflow:auto;height:clamp(320px,65dvh,850px);border:1px solid var(--line);border-radius:18px;background:white;overscroll-behavior:contain}
+.plan-grid{display:grid;grid-template-columns:56px repeat(var(--days),minmax(115px,1fr))}
+.plan-rail{position:sticky;left:0;background:#f6faf8;z-index:3;color:var(--muted);font-size:.8rem;text-align:center}
+.plan-rail span{height:60px;display:block;padding-top:4px}
+.plan-date,.plan-rail b{display:grid;place-items:center;position:sticky;top:0;height:48px;width:100%;background:#eff6f3;border-radius:0;z-index:2;font-size:.86rem;padding:4px}
+.plan-day{border-left:1px solid var(--line);min-width:0}
+.plan-slots{position:relative}
+.plan-hour{display:block;width:100%;height:60px;background:transparent;border-radius:0;border-top:1px solid var(--line)}
+.plan-hour:hover:after{content:'＋';color:var(--green)}
+.plan-block{position:absolute;left:2px;width:calc(100% - 4px);padding:0 6px;overflow:hidden;text-align:left;font-size:.83rem;line-height:1.15;color:#193d38;overflow-wrap:anywhere;box-shadow:inset 3px 0 #174a4233}
+.plan-block:hover{filter:brightness(.95)}
+.plan-now{pointer-events:none;position:absolute;left:0;right:0;height:2px;background:#da6442}
+.plan-times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.goal-dialog .plan-times input,.goal-dialog input[type=date]{min-width:0}
+.plan-preview{padding:12px;background:#eef7f3;border-radius:12px;max-height:180px;overflow:auto;overflow-wrap:anywhere}
+.plan-preview p+p{margin-top:8px}
+.goal-dialog hr{margin:20px 0;border:0;border-top:1px solid var(--line)}
+@media(max-width:520px){.plan-row h1{width:100%}.planner .plan-row{gap:6px}.planner .plan-row button{padding:7px 11px}}
+
+.plan-list{border:1px solid var(--line);border-radius:14px;background:white;overflow:auto;max-height:250px}
+.plan-list summary{cursor:pointer;padding:12px;color:var(--green);font-weight:650}
+.plan-list button{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;width:100%;text-align:left;min-height:44px;background:white;border-top:1px solid var(--line);border-radius:0;overflow-wrap:anywhere}
+.plan-list button:hover{background:#eef7f3}
+.plan-list span{font-size:.9rem;color:var(--muted)}

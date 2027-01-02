@@ -20,7 +20,7 @@ export function nextAlarm(a,now) {
   if(!a.enabled) return null
   const tomorrow=new Date(now)
   tomorrow.setHours(24,0,0,0)
-  const start=Math.max(a.done?+tomorrow:floorMinute(now),a.resumeAt||0,(a.dismissed||0)+minute)
+  const start=Math.max(a.done?+tomorrow:floorMinute(now),a.notBefore||0,a.resumeAt||0,(a.dismissed||0)+minute)
   const snooze=a.snooze>=start?a.snooze:null
   if(!a.days.length) return snooze || (a.due>=start?a.due:null)
   const date=new Date(nextTime(a.alarmTime,start))
@@ -31,11 +31,11 @@ export function nextAlarm(a,now) {
 
 export function resume(a,now) {
   return {...a,enabled:true,resumeAt:null,snooze:null,
-    due:a.days.length?null:nextTime(a.alarmTime,now)}
+    due:a.calendar?a.due:a.days.length?null:nextTime(a.alarmTime,now)}
 }
 
 export function pauseUntil(a,date) {
-  return {...a,resumeAt:date,snooze:null,due:a.days.length?null:nextTime(a.alarmTime,date)}
+  return {...a,resumeAt:date,snooze:null,due:a.calendar?a.due:a.days.length?null:nextTime(a.alarmTime,date)}
 }
 
 export function readAlarms(key) {

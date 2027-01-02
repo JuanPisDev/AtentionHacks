@@ -62,3 +62,4 @@
 .goal-heading{gap:6px}
 .goals .create{padding:10px}
 }
+.tools .shortcut.calendario{grid-column:1/-1;--accent:#197d63;--wash:#e4f6ee}

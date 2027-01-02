@@ -1,3 +1,4 @@
+import {Link} from 'react-router-dom'
 import Dropdown from '../Dropdown'
 import {useState} from 'react'
 import AlarmModal,{frequency} from './AlarmModalComponents/AlarmModal'
@@ -28,17 +29,17 @@ export default function Alarm({alarm:a,next,context}) {
     <div className="alarm-top">
       <Dropdown label={<strong>{a.alarmTime}</strong>} ariaLabel={a.alarmTime+' · Opciones de '+a.alarmName}>
         {collapse=><div className="alarm-options">
-          <button onClick={()=>{collapse();show('edit')}}>{a.goalId?'Días de aviso':'Editar'}</button>
-          {next && (paused?<button onClick={()=>{collapse();save(resume(a,Date.now()))}}>Reanudar</button>:
+          {a.calendar?<Link to={'/calendario?dia='+a.calendar}>Editar en calendario</Link>:<button onClick={()=>{collapse();show('edit')}}>{a.goalId?'Días de aviso':'Editar'}</button>}
+          {next && (!a.calendar || a.days.length>0) && (paused?<button onClick={()=>{collapse();save(resume(a,Date.now()))}}>Reanudar</button>:
             <button onClick={()=>{collapse();show('pause')}}>Pausar</button>)}
-          {!a.goalId && <button className="alarm-delete" onClick={()=>{collapse();show('delete')}}>Eliminar</button>}
+          {!a.calendar && !a.goalId && <button className="alarm-delete" onClick={()=>{collapse();show('delete')}}>Eliminar</button>}
         </div>}
       </Dropdown>
       <button className="alarm-switch" role="switch" aria-label={'Activar aviso de '+a.alarmName}
         aria-checked={!!next} onClick={()=>save(next?{...a,enabled:false,resumeAt:null,snooze:null}:resume(a,Date.now()))}/>
     </div>
     <h2>{a.alarmName}</h2>
-    <p>{a.goalId?'Meta diaria · ':''}{frequency(a.days)}</p>
+    <p>{a.calendar?'Calendario · ':a.goalId?'Meta diaria · ':''}{frequency(a.days)}</p>
     <p className="alarm-status">{!next?(a.enabled?'Finalizada':'Desactivada'):
       (paused?'En pausa · Próxima':next===a.snooze?'Pospuesta':'Próxima')+' · '+when(next,now)}</p>
       {a.goalId && <button disabled={goalBusy} onClick={()=>changeGoal('PATCH',a.goalId,{done:!a.done})}>

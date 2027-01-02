@@ -48,6 +48,7 @@ export async function request(endpoint, options = {}) {
   if (response.status===401 && !refresh && sessionStorage.getItem('accessToken')===token) {
     window.dispatchEvent(new Event('session-expired'))
   }
+  if(response.status===409) throw Error('Tu calendario cambió en otra ventana. Recarga la página antes de continuar.')
   if (response.status === 400) {
     const details = await response.json()
     const messages = Object.entries(details).map(([key, value]) => {

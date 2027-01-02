@@ -1,3 +1,4 @@
+import {calendarAlarms} from '../services/planner'
 import useGoals from './useGoals'
 import SessionPlayer from './SessionPlayer'
 import playerStyles from './PomodoroComponents/styles/PomodoroModal.module.css'
@@ -48,6 +49,18 @@ export default function ProtectedRoute() {
   }
   const {pathname} = useLocation()
   const goals = useGoals(isAuthenticated,pathname,activityVersion)
+  const [plan,setPlan]=useState(null)
+  const [planFailed,setPlanFailed]=useState(false)
+  useEffect(()=>{
+    if(!isAuthenticated) return
+    let active=true
+    request('/planner/').then(data=>{if(active)setPlan(data)})
+      .catch(()=>{if(active)setPlanFailed(true)})
+    return ()=>{active=false}
+  },[isAuthenticated])
+  async function savePlan(changes) {
+    setPlan(await request('/planner/',{method:'PUT',body:JSON.stringify({...plan,...changes})}))
+  }
   const [saved,setSaved]=useState([])
   const [now,setNow]=useState(()=>floorMinute(Date.now()))
   const [storageError,setStorageError]=useState(false)
@@ -67,12 +80,17 @@ export default function ProtectedRoute() {
       localStorage.removeItem('myAlarms')
     } catch { setStorageError(true) }
   },[saved,profile,isAuthenticated])
-  const reminders=withHabits(saved,goals.goalData?.goals || [])
-  const alarms=saved.filter(a=>!a.goalId)
+  const reminders=[...withHabits(saved.filter(a=>!a.calendar),goals.goalData?.goals || []),
+    ...calendarAlarms(plan,saved,now)]
+  const alarms=saved.filter(a=>!a.goalId && !a.calendar)
   function saveAlarm(alarm,remove=false) {
     setSaved(previous=>{
       const rest=previous.filter(a=>a.id!==alarm.id)
       if(remove) return rest
+      if(alarm.calendar) {
+        const {id,calendar,enabled,resumeAt,dismissed,snooze}=alarm
+        return [...rest,{id,calendar,enabled,resumeAt,dismissed,snooze}]
+      }
       const {id,goalId,days,enabled,resumeAt,dismissed,snooze}=alarm
       return [...rest,goalId?{id,goalId,days,enabled,resumeAt,dismissed,snooze}:alarm]
     })
@@ -90,7 +108,7 @@ export default function ProtectedRoute() {
      {storageError && <p role="alert">No se pudieron guardar las alarmas en este navegador.</p>}
     {profile && <Reminder goals={goals} alarms={reminders} now={now} saveAlarm={saveAlarm} soundEnabled={profile.alarm_sound}/>}
     {activityError && <div className="ring" role="alert">No se guardó la sesión en las estadísticas.<button onClick={() => setActivityError(false)}>Cerrar</button></div>}
-    <main className="workspace"><Outlet context={{...goals,startSession,sessions,expandSession:setExpanded,activityVersion,alarms,reminders,saveAlarm,now,profile,setProfile,failed,reload:()=>{setFailed(false);retry(n=>n+1)},record}}/></main>
+    <main className="workspace"><Outlet context={{...goals,plan,savePlan,planFailed,startSession,sessions,expandSession:setExpanded,activityVersion,alarms,reminders,saveAlarm,now,profile,setProfile,failed,reload:()=>{setFailed(false);retry(n=>n+1)},record}}/></main>
     {sessions.length>0 && <>
       <div aria-hidden="true" style={{height:sessions.length*90}}/>
       <div className={playerStyles.dock}>

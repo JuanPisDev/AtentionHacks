@@ -4,6 +4,7 @@ import { Navigate, Routes, Route } from 'react-router-dom'
 import './App.css'
 import Auth from './pages/Auth.jsx'
 
+const Planner = lazy(()=>import('./pages/Planner.jsx'))
 const Boards = lazy(()=>import('./pages/Boards.jsx'))
 const Profile = lazy(()=>import('./pages/Profile.jsx'))
 const Home = lazy(()=>import('./pages/Home.jsx'))
@@ -25,6 +26,7 @@ function App() {
 
       <Route element={<ProtectedRoute/>}>
         <Route path="/" element={<Home />} />
+        <Route path="/calendario" element={<Planner />} />
         <Route path="/metas" element={<Home collection />} />
         <Route path="/perfil" element={<Profile />} />
         <Route path="/pomodoro" element={<Pomodoro />} />

@@ -68,7 +68,7 @@ function Shortcut({tool,title,children}) {
       <p>{children}</p>
       <span aria-hidden="true">→</span>
     </div>
-    <ToolIllustration tool={tool}/>
+    <ToolIllustration tool={tool==='calendario'?'habit':tool}/>
   </Link>
 }
 
@@ -87,6 +87,7 @@ export default function Home({collection=false}) {
     <Goals lists={lists}/>
     <h2>Herramientas</h2>
     <div className="tools">
+      <Shortcut tool="calendario" title="Calendario">Organiza tu día y tu semana</Shortcut>
       <Shortcut tool="kanban" title="Kanban">Organiza tus tareas</Shortcut>
       <Shortcut tool="pomodoro" title="Pomodoro">Inicia un bloque de enfoque</Shortcut>
       <Shortcut tool="meditation" title="Meditación">Respira a tu ritmo</Shortcut>
