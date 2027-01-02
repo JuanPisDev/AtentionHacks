@@ -68,7 +68,7 @@ function Shortcut({tool,title,children}) {
       <p>{children}</p>
       <span aria-hidden="true">→</span>
     </div>
-    <ToolIllustration tool={tool==='calendario'?'habit':tool}/>
+    <ToolIllustration tool={tool}/>
   </Link>
 }
 

@@ -1,4 +1,4 @@
-// Shared palette and proportions keep the four scenes legible at card size.
+// Shared palette and proportions keep the scenes legible at card size.
 const ink = '#183c40'
 const peach = '#f0ac81'
 const clay = '#b96543'
@@ -99,6 +99,38 @@ function Alarms() {
   </>
 }
 
+function Calendar() {
+  return <>
+    <rect x="29" y="31" width="169" height="129" rx="16" fill={ink} opacity=".14"/>
+    <rect x="25" y="26" width="169" height="129" rx="16" fill="white"/>
+    <path d="M25 60V42q0-16 16-16h137q16 0 16 16v18z" fill="currentColor"/>
+    <path d="M59 17v22m101-22v22" stroke={ink} strokeWidth="9"/>
+    {Array.from({length:28},(_,i)=>
+      <rect key={i} x={39+21*(i%7)} y={70+20*Math.floor(i/7)} width="14" height="13"
+          rx="4" fill={i===5?'#df4444':'#f8e5e5'}/>
+    )}
+    <rect x="38" y="109" width="37" height="15" rx="5" fill="#f57575"/>
+    <path d="M122 89c-9-8-25-3-25 8s17 15 24 6q5-6 1-11"
+      fill="none" stroke="currentColor" strokeWidth="3.5"/>
+    <path fill={peach} d="M183 144l-22-13-22-21-11-22q-4-7 2-12l12-10q6-5 14-2l24 10q8 3 12 12l15 34z"/>
+    <path fill={clay} d="M164 82l-15-7-16 14 9 12z"/>
+    <path fill="#dc885d" d="M144 88q-5-3-10 2l-4 6q-4 7 4 12l4 2q-1 7 7 10 0 6 7 9l19 5 13-20z"/>
+    <path fill="none" stroke={clay} strokeWidth="1.7" d="m138 110 6-6m1 16 8-8"/>
+    <g transform="rotate(-37 114 104)">
+      <path fill="#f3c495" d="M114 104l17-6v12z"/>
+      <path fill={ink} d="M114 104l7-2.5v5z"/>
+      <rect x="131" y="98" width="91" height="12" rx="2" fill="#f8ad65"/>
+      <path fill="#ce703a" d="M131 106h91v4h-91z"/>
+      <rect x="213" y="98" width="12" height="12" rx="4" fill={ink}/>
+      <path stroke="white" strokeWidth="3" d="M210 98v12"/>
+    </g>
+    <path fill={peach} d="M206 120l-17-32q-5-9-16-12l-9-2q-6-1-8 4l-2 7-9-4c-9-4-15 7-8 14l15 13q5 16 16 24l16 12z"/>
+    <path d="m154 85 13 5m-29 6 14 12" stroke={clay} strokeWidth="1.6" fill="none"/>
+    <path fill="currentColor" d="M173 145l33-34 31 31-30 33h-5z"/>
+    <path d="M177 149l33-34" stroke="#f57575" strokeWidth="9"/>
+  </>
+}
+
 function Habit() {
   return <>
     <rect x="48" y="36" width="148" height="126" rx="20" fill={ink}/>
@@ -110,7 +142,7 @@ function Habit() {
   </>
 }
 
-const scenes = {habit:Habit,kanban:Kanban,pomodoro:Pomodoro,meditation:Meditation,alarms:Alarms}
+const scenes = {calendario:Calendar,habit:Habit,kanban:Kanban,pomodoro:Pomodoro,meditation:Meditation,alarms:Alarms}
 
 export default function ToolIllustration({tool}) {
   const Scene = scenes[tool]
